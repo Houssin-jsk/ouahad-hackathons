@@ -1,5 +1,12 @@
 # Ouahad Hackathons — local catalog
 
+> **Project overview:** A Morocco-focused hackathon and datathon catalog with source-aware imports, explicit review before publishing, eligibility notes, search/filter state, and a personal opportunities agenda. Built with TypeScript and Cloudflare D1/Miniflare workflows. The repository documents local previews and release limitations; **a public deployment is not established by the README alone**.
+
+**Documentation:** [Product and data design](docs/product-v1.md) · [Tests](test/) · [Setup and local preview](#browser-previews)
+
+---
+
+
 A local catalog for Moroccan hackathons and international events with an online option. Imports propose drafts or revisions; only an explicit owner decision makes a revision visible in public reads. Phase 2 uses the Cloudflare D1 binding in Miniflare (workerd), with no Cloudflare account or remote database required. See [the product design](docs/product-v1.md).
 
 ## Browser previews
