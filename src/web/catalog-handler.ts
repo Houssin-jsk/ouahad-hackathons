@@ -7,11 +7,14 @@ import { privateRoutes } from "./private-routes.ts";
 import { privateHref } from "./private-page.ts";
 import { privateText } from "./private-i18n.ts";
 import { findSession } from "../private/session.ts";
+import { discoveryRoutes } from './discovery-routes.ts';
+import type { DiscoveryDeskConfig } from '../discovery/config.ts';
 
 export const publicAssets = new Map([
   ["/catalog.css", "text/css; charset=utf-8"], ["/private.css", "text/css; charset=utf-8"],
   ["/icons/logo_black.png", "image/png"], ["/icons/app_icon.png", "image/png"],
   ["/auth/google-g.svg", "image/svg+xml"],
+  ['/discovery.css','text/css; charset=utf-8'],
   ["/typography.css", "text/css; charset=utf-8"],
   ["/fonts/inter-variable.ttf", "font/ttf"], ["/fonts/plus-jakarta-sans-variable.ttf", "font/ttf"],
   ["/fonts/ibm-plex-sans-arabic-700.ttf", "font/ttf"],
@@ -19,7 +22,7 @@ export const publicAssets = new Map([
 for (const [family,weights] of [["instrument-serif",[400]],["ibm-plex-sans",[400,500,600]],["noto-naskh-arabic",[400]],["ibm-plex-sans-arabic",[400,500,600]]] as const) {
   for (const weight of weights) publicAssets.set(`/fonts/${family}-${weight}.ttf`,"font/ttf");
 }
-export type CatalogOptions = { auth: AuthConfig; now?: () => Date; asset?: (request: Request) => Promise<Response> };
+export type CatalogOptions = { auth: AuthConfig; discovery?:DiscoveryDeskConfig; now?: () => Date; asset?: (request: Request) => Promise<Response> };
 
 export async function catalogHandler(request: Request, db: Database, options: CatalogOptions) {
   const method = request.method, now = options.now ?? (() => new Date());
@@ -32,6 +35,8 @@ export async function catalogHandler(request: Request, db: Database, options: Ca
   try {
     const url = new URL(request.url), path = url.pathname;
     lang = languageOf(url.searchParams.get("lang"));
+    const adminResult=await discoveryRoutes(request,db,options.auth,options.discovery,now);
+    if(adminResult)return adminResult;
     const privateResult = await privateRoutes(db, now, () => options.auth)(request, url);
     if (privateResult) return privateResult;
     if (/^\/(?:my(?:\/|$)|sign-in$|sign-out$|auth\/(?:callback$|email(?:\/|$)))/.test(path)) return send(404, messagePage("notFound", lang));

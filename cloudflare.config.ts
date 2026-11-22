@@ -19,6 +19,8 @@ export default defineConfig({
       AUTH_ORIGIN: bindings.text("https://hackathons.ouahad.space"),
       GOOGLE_CLIENT_ID: bindings.secret(),
       GOOGLE_CLIENT_SECRET: bindings.secret(),
+      DISCOVERY_DESK_ENABLED: bindings.text("true"),
+      DISCOVERY_OWNER_USER_IDS: bindings.secret(),
       EMAIL_DELIVERY_MODE: bindings.text("resend"),
       EMAIL_SIGNIN_MODE: bindings.text("disabled"),
       EMAIL_ADDRESS_MODE: bindings.text("public"),

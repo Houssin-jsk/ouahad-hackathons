@@ -4,9 +4,11 @@ import { Readable } from "node:stream";
 import type { Database } from "../local-d1.ts";
 import { authConfig, type AuthEnvironment } from "../private/auth-config.ts";
 import { catalogHandler, publicAssets } from "./catalog-handler.ts";
+import type { DiscoveryDeskConfig } from '../discovery/config.ts';
 
 export async function listenCatalog(db: Database, { port = 4173, now = () => new Date(), developmentAuth = false,
-  authEnvironment = {} as AuthEnvironment, typographyCss = undefined as string | undefined } = {}) {
+  authEnvironment = {} as AuthEnvironment, typographyCss = undefined as string | undefined,
+  discovery=undefined as DiscoveryDeskConfig|undefined } = {}) {
   await db.prepare("SELECT id FROM editions LIMIT 1").first();
   const development = process.env.NODE_ENV === "development";
   // A production process never turns this Phase 5 boolean into demo auth.
@@ -30,7 +32,7 @@ export async function listenCatalog(db: Database, { port = 4173, now = () => new
         init.body = Readable.toWeb(incoming) as ReadableStream<Uint8Array>; init.duplex = "half";
       }
       const response = await catalogHandler(new Request(url, init), db, {
-        auth: authConfig(env, development, origin), now,
+        auth: authConfig(env, development, origin), now,discovery,
         asset: async (request) => {
           const file = files.get(new URL(request.url).pathname)!;
           return new Response(request.method === "HEAD" ? null : file.body, { headers: {

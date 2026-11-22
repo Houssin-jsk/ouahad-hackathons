@@ -36,7 +36,9 @@ class RemoteStatement implements D1PreparedStatement {
 }
 
 // Owner CLI only. cf resolves its own OAuth profile; credentials never enter this adapter or logs.
-// No public HTTP route uses this adapter. Every batch is one atomic D1 /query request.
+// No public HTTP route uses this adapter. Each batch is one D1 REST /query request.
+// Production migrations use the separately verified pinned Wrangler release path, not
+// this generic REST batch adapter; see docs/discovery-migration-release.md.
 export async function openRemoteD1(id: string) {
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw new Error("Expected an explicit remote D1 UUID");
   const require = createRequire(import.meta.url);

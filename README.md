@@ -12,6 +12,12 @@ The [transactional email design review](docs/email-design.md) adds local EN/FR/A
 
 ## Browser previews
 
+The [Discovery Desk Phase 1 guide](docs/discovery-desk-phase1.md) covers `/admin/discovery`, additive migration 0008, source audit and future AI boundaries. The owner-approved production configuration enables the Desk for the existing designated Google owner through a separate server-side owner binding. Production manual discovery remains disabled; inference and new scheduled jobs remain off. Run `npx.cmd --yes --package=node@24.22.0 --call 'node scripts/preview-discovery.ts --replay'` and open http://127.0.0.1:4194/admin/discovery for the isolated recorded-evidence preview, where Aya is the local owner and Sami is denied.
+
+The [final Phase 1 release review](docs/discovery-desk-release-review.md) documents the security fixes, populated D1 upgrade/rollback tests, current source outages and the production backup/deployment/recovery gates. Release remains subject to owner approval.
+
+The [Wrangler migration release runbook](docs/discovery-migration-release.md) resolves the migration-transport blocker with pinned Wrangler 4.165.0, an unchanged 0008 release pack, atomic checksum mirroring, actual remote rollback tests, and a verified restore artifact. Production migration and deployment remain owner-gated; the rehearsal tools refuse production writes.
+
 The approved deadline-first agenda and Variant A typography now cover public browsing and the private account area. See [the UI release checks and device checklist](docs/ui-release.md). The [original agenda review](docs/agenda-prototype.md) records the earlier local comparison. Port 4186 remains an isolated local preview with a separate D1 store and frozen clock.
 
 The [focused typography review](docs/typography-review.md) compares Plus Jakarta Sans + Inter (4186) against Inter (4187), with a side-by-side EN/FR/AR screenshot gallery on port 4191. Variant A is the approved product design; B and the comparison gallery remain local review tools. See the release guide for current checks.
@@ -150,9 +156,9 @@ npm.cmd run catalog -- list open morocco
 npm.cmd run catalog -- list archive
 ```
 
-Inspect the pending revision before publishing. An approval names the exact revision you reviewed; a superseded ID is refused. Reimporting identical facts does not create a new revision. A changed proposal shows up alongside the previous approval until explicitly published. The pending proposal and last source observation are separate from the approved facts.
+Inspect the pending revision before publishing. An approval names the exact revision you reviewed; a superseded ID is refused. Reimporting identical facts does not create a new revision. A changed proposal shows up alongside the previous approval until explicitly published. The pending proposal and last source observation are separate from the approved facts. The optional owner-only Discovery Desk reuses these same decisions and adds an evidence review inbox; it is disabled in production by default.
 
-`npm.cmd run catalog -- reject $edition $entry.pendingId "Reason"` rejects a **pending** draft or update; a rejected update leaves the current publication visible. `npm.cmd run catalog -- withdraw $edition "Reason"` hides a published edition from all public views and preserves its history. Only a later explicit approval of a pending revision can publish it again. Owner operations exist only in the local CLI. The browser reads approved data via `GET /`, `GET /archive`, and `GET /hackathons/:id`. A nonpublic detail returns 404. The public catalog has no HTTP write API or separate frontend dataset. Phase 5's optional local private forms write only to their signed-in owner's private records.
+`npm.cmd run catalog -- reject $edition $entry.pendingId "Reason"` rejects a **pending** draft or update; a rejected update leaves the current publication visible. `npm.cmd run catalog -- withdraw $edition "Reason"` hides a published edition from all public views and preserves its history. Only a later explicit approval of a pending revision can publish it again. Owner operations use the CLI or the optional, explicitly authorized Discovery Desk described above. Public browsers read approved data via `GET /`, `GET /archive`, and `GET /hackathons/:id`. A nonpublic detail returns 404. The public catalog has no HTTP write API or separate frontend dataset. Phase 5's optional local private forms write only to their signed-in owner's private records.
 
 ## Add or update an opportunity
 

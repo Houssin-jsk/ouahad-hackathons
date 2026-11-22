@@ -21,12 +21,12 @@ import { entryPage, externalPage, myPage, privateHref, privatePage, providerSign
 import { html } from "./catalog-page.ts";
 import { agendaText } from "./agenda-i18n.ts";
 
-class RequestError extends Error {
+export class RequestError extends Error {
   status: number;
   kind: "invalid" | "csrf" | "notFoundCopy" | "loginRequired";
   constructor(status: number, kind: RequestError["kind"]) { super(kind); this.status = status; this.kind = kind; }
 }
-async function form(request: Request) {
+export async function form(request: Request) {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/x-www-form-urlencoded") throw new RequestError(400, "invalid");
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -47,7 +47,7 @@ async function form(request: Request) {
   if ([...data.keys()].some((key) => data.getAll(key).length !== 1)) throw new RequestError(400, "invalid");
   return data;
 }
-function only(data: URLSearchParams, names: string[]) {
+export function only(data: URLSearchParams, names: string[]) {
   if ([...data.keys()].some((key) => !["csrf", ...names].includes(key))) throw new RequestError(400, "invalid");
 }
 const stageNames = stageFormNames;

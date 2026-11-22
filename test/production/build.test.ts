@@ -30,7 +30,7 @@ test("real cf build serves approved D1 editions and exact public assets in worke
     assert.ok((await detail.text()).includes("https://luma.com/f7ef30j2"));
   }
   assert.equal((await get("/catalog.css", { method: "POST" })).status, 405);
-  for (const asset of ["catalog.css", "private.css", "auth/google-g.svg", "icons/logo_black.png", "icons/app_icon.png"]) {
+  for (const asset of ["catalog.css", "private.css", "discovery.css", "auth/google-g.svg", "icons/logo_black.png", "icons/app_icon.png"]) {
     const response = await get("/" + asset); assert.equal(response.status, 200);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile("public/" + asset));
   }

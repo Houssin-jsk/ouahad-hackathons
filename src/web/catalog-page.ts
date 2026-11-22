@@ -163,7 +163,7 @@ function timing(stage: Stage, lang: Language, detail = false) {
 
 type Context = {
   filters: Filters; section: Section; path?: string; pagePath?: string;
-  privateLink?: string; privateSave?: { label: string; href: string };
+  privateLink?: string; privateSave?: { label: string; href: string }; sectionLabel?:string;
 };
 function detailHref(id: string, filters: Filters, section: Section) {
   const query = new URLSearchParams(location(section, filters).split("?")[1]);
@@ -198,8 +198,8 @@ function card(entry: PublicListing, context: Context) {
 
 export function layout(title: string, section: "catalog" | "archive" | "detail", body: string, context: Context) {
   const {filters,path}=context,lang=filters.lang,t=messages[lang],c=catalogCopy[lang];
-  const current=context.pagePath?"my":context.section==="/archive"?"archive":"catalog";
-  const currentLabel=current==="my"?c.my:current==="archive"?t.archive:t.catalog;
+  const current=context.pagePath?.startsWith('/admin/')?'admin':context.pagePath?"my":context.section==="/archive"?"archive":"catalog";
+  const currentLabel=context.sectionLabel??(current==="my"?c.my:current==="archive"?t.archive:t.catalog);
   const navigation=()=>`<nav class="main-nav" aria-label="${t.mainNav}">
     <a href="${html(location("/",{...filters,status:""}))}"${current==="catalog"?' aria-current="page"':""}>${t.catalog}</a>
     <a href="${html(location("/archive",{...filters,status:""}))}"${current==="archive"?' aria-current="page"':""}>${t.archive}</a>
@@ -218,8 +218,9 @@ export function layout(title: string, section: "catalog" | "archive" | "detail",
     <title>${html(title)} · Ouahad Hackathons</title><link rel="icon" href="/icons/app_icon.png">
     <link rel="stylesheet" href="/catalog.css?v=mobile-ux-1">
     ${context.pagePath ? '<link rel="stylesheet" href="/private.css">' : ""}
+    ${context.pagePath?.startsWith('/admin/discovery') ? '<link rel="stylesheet" href="/discovery.css?v=1">' : ''}
     <link rel="stylesheet" href="/typography.css?v=release-1">
-  </head><body class="${context.pagePath?"private-view":"public-view"}"><a class="skip-link" href="#main">${t.skip}</a>
+  </head><body class="${context.pagePath?`private-view${context.pagePath.startsWith('/admin/discovery')?' discovery-view':''}`:"public-view"}"><a class="skip-link" href="#main">${t.skip}</a>
     <header class="header wrap"><div class="header-inner">
       <div class="brand-lockup"><a class="brand" href="${html(location("/", { lang }))}" aria-label="${t.home}" dir="ltr">
         <img src="/icons/logo_black.png" width="54" height="54" alt=""><span>OUAHAD<span>SPACE</span></span></a>

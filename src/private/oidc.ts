@@ -16,7 +16,7 @@ export function safeReturn(value: string | null, lang?: string) {
   if (value && value.length <= 4096 && value.startsWith("/") && !value.startsWith("//") && !/[\\\x00-\x20\x7f]/.test(value)) {
     const url = new URL(value, "https://local");
     if (url.origin === "https://local" && (url.pathname === "/" || url.pathname === "/archive"
-      || /^\/(?:my(?:\/|$)|hackathons\/)/.test(url.pathname))) path = url.pathname + url.search;
+      || /^\/(?:my(?:\/|$)|hackathons\/|admin\/discovery(?:\/|$))/.test(url.pathname))) path = url.pathname + url.search;
   }
   const target = new URL(path, "https://local");
   if (lang === "en") target.searchParams.delete("lang");

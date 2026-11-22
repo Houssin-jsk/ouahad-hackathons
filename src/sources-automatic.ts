@@ -1,5 +1,6 @@
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { z } from "zod";
+import {createHash} from 'node:crypto';
 import type { Batch, Source } from "./importer.ts";
 import type { Candidate, ReviewRow } from "./model.ts";
 import { discoverySources, opportunityTitle } from "./discovery-config.ts";
@@ -42,7 +43,17 @@ export async function downloadText(
     attempt();
     let retry = true;
     try {
-      const response = await fetcher(href, { headers: { accept }, signal: AbortSignal.timeout(8_000) });
+      const initial=new URL(href),signal=AbortSignal.timeout(8_000);
+      let current=initial,response:Response,redirects=0;
+      for(;;){
+        response=await fetcher(current.href,{headers:{accept},signal,redirect:'manual'});
+        if(![301,302,303,307,308].includes(response.status))break;
+        await response.body?.cancel();
+        const location=response.headers.get('location');
+        let next:URL;try{if(!location)throw new Error();next=new URL(location,current);}catch{retry=false;throw new Error(`Invalid source redirect from ${initial.origin}`);}
+        if(next.origin!==initial.origin||next.username||next.password||++redirects>3){retry=false;throw new Error(`Source redirect refused from ${initial.origin}; review the configured official URL`);}
+        current=next;
+      }
       if (!response.ok) {
         retry = response.status === 408 || response.status === 429 || response.status >= 500;
         await response.body?.cancel();
@@ -68,7 +79,10 @@ export async function downloadText(
         await reader.cancel();
       }
     } catch (error) {
-      if (!retry || index === 2) throw error;
+      if (!retry || index === 2) {
+        if(error instanceof Error&&['AbortError','TimeoutError'].includes(error.name))throw new Error(`Source request timed out (8 seconds per attempt): ${href}`);
+        throw error;
+      }
       await new Promise<void>((resolve) => setTimeout(resolve, 250 * (index + 1)));
     }
   }
@@ -76,7 +90,7 @@ export async function downloadText(
 }
 
 type FeedRow = Omit<Candidate, "provenance">;
-type Discovered = { externalId: string; row: FeedRow };
+type Discovered = { externalId: string; row: FeedRow; sourceText?:string };
 function validRss(xml: string) {
   // Article HTML in CDATA is text; reject DTD/entity declarations in the XML itself.
   const markup = xml.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "");
@@ -105,8 +119,11 @@ function select(
   }
   return {
     records, needsReview, missingReviewedIds: [...selected.keys()].filter((id) => !seen.has(id)),
-    observations: rows.map(({ externalId, row }) => ({
-      source: name, externalId, feedUrl, checkedAt, fields: row,
+    observations: rows.map(({ externalId, row, sourceText }) => ({
+      source: name, externalId, feedUrl, checkedAt, fields: {...row,...(sourceText?{
+        sourceText:sourceText.slice(0,8192),sourceTextTruncated:sourceText.length>8192,
+        sourceTextDigest:createHash('sha256').update(sourceText).digest('hex'),
+      }:{})},
     })),
   };
 }
@@ -151,6 +168,7 @@ export function automaticSources(
               && !/\b(?:hackathon|jam)\b/i.test(`${event.name} ${event.description ?? ""}`))) return [];
           return [{
             externalId: event.id,
+            sourceText:event.description??undefined,
             row: {
               title: event.name, eventUrl: event.url, category: "international-online", format: "online",
               eventStart: event.startDate, eventEnd: event.endDate,

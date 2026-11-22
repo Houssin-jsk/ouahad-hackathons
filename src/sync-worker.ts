@@ -10,6 +10,7 @@ import { authConfig } from "./private/auth-config.ts";
 import { catalogHandler } from "./web/catalog-handler.ts";
 import { reminderCron } from "./reminder-schedule.ts";
 import { dailyCron } from "./sync-schedule.ts";
+import {discoveryDeskConfig} from './discovery/config.ts';
 
 export type SyncEnv = InferEnv<typeof config.worker>;
 
@@ -39,9 +40,10 @@ const worker = {
     }
   },
   async fetch(request: Request, env: SyncEnv) {
-    // Owner review still has no HTTP API. The deployed entrypoint never accepts demo/test auth.
+    // Owner desk is off unless explicitly configured. The Worker never accepts demo/test auth.
     return catalogHandler(request, env.DB, {
       auth: authConfig(env, false),
+      discovery:discoveryDeskConfig(env,false),
       ...(env.ASSETS ? { asset: async (assetRequest: Request) => {
         const asset = await env.ASSETS.fetch(assetRequest.url, { method: assetRequest.method });
         return new Response(assetRequest.method === "HEAD" ? null : new Uint8Array(await asset.arrayBuffer()), {
