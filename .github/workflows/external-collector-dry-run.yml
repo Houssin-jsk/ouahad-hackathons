@@ -1,9 +1,5 @@
 name: External collector dry run
 on:
-  # Registration only: the job below explicitly skips push events.
-  # Removed immediately after GitHub registers this feature-branch workflow.
-  push:
-    branches: [codex/external-collector-first-run]
   workflow_dispatch:
     inputs:
       submit:
