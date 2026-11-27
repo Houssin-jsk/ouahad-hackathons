@@ -115,7 +115,7 @@ test('migration upgrades existing D1 data without resetting catalog, private his
  }
  await db.prepare("INSERT INTO private_users VALUES('dev-aya','Aya','demo')").run();
  await importIntoD1(db,[{name:'legacy',load:async()=>({records:[],observations:[{source:'legacy',externalId:'old',feedUrl:'https://official.example/feed',checkedAt:now.toISOString(),fields:rawFacts}]})}],{now});
- assert.deepEqual(await migrate(db),['0008_discovery_desk.sql']);assert.deepEqual(await migrate(db),[]);
+ assert.deepEqual(await migrate(db),['0008_discovery_desk.sql','0009_external_discovery.sql']);assert.deepEqual(await migrate(db),[]);
  assert.equal((await db.prepare('SELECT count(*) AS n FROM source_evidence').first())?.n,1);assert.equal((await db.prepare('SELECT count(*) AS n FROM discovery_evidence').first())?.n,1);assert.equal((await db.prepare("SELECT name FROM private_users WHERE id='dev-aya'").first())?.name,'Aya');
 });
 

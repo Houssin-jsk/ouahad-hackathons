@@ -1,5 +1,7 @@
 # External collector — isolated runner validation
 
+This document records the historical collection-only revision **41842cba** and its first hosted run. The subsequent, separately authorized protected production intake is documented in [external-intake-release.md](external-intake-release.md); the current workflow can explicitly submit through its owner/branch/revision/environment gates.
+
 This branch contains the standalone Node collector and a collection-only GitHub workflow. It deliberately excludes the intake handler, migration 0009, Cloudflare config and application changes. It is based on the existing Phase 1 commit, not on the uncommitted experimental Worker code. No changes are merged to main or production.
 
 ## Run boundary

@@ -27,7 +27,7 @@ async function setup(t: TestContext) {
     await close();
     await rm(folder, { recursive: true, force: true });
   });
-  assert.deepEqual(await migrate(db), ["0001_catalog.sql", "0002_sync.sql", "0003_private.sql", "0004_provider_auth.sql", "0005_local_email_codes.sql", "0006_stage_reminders.sql", "0007_transactional_email.sql", "0008_discovery_desk.sql"]);
+  assert.deepEqual(await migrate(db), ["0001_catalog.sql", "0002_sync.sql", "0003_private.sql", "0004_provider_auth.sql", "0005_local_email_codes.sql", "0006_stage_reminders.sql", "0007_transactional_email.sql", "0008_discovery_desk.sql", "0009_external_discovery.sql"]);
   assert.deepEqual(await migrate(db), []);
   return { db, folder, persistence };
 }

@@ -9,7 +9,7 @@ import {literal,releaseMigrations,sha} from '../src/migrations/wrangler-release.
 import {DatabaseSync} from 'node:sqlite';
 
 export async function fixtureDatabase(){
- const runtime=await openLocalD1(false),db=runtime.db,files=await releaseMigrations(),now=new Date('2026-11-21T12:00:00Z');
+ const runtime=await openLocalD1(false),db=runtime.db,files=await releaseMigrations({historicalPack:true}),now=new Date('2026-11-21T12:00:00Z');
  try{
   await db.prepare('CREATE TABLE catalog_migrations(name TEXT PRIMARY KEY NOT NULL,checksum TEXT NOT NULL)').run();
   for(const file of files.slice(0,7)){const text=await readFile(file.path,'utf8');await db.batch([...text.split(/^-- statement-break\s*$/m).map(s=>s.trim()).filter(Boolean).map(s=>db.prepare(s)),db.prepare('INSERT INTO catalog_migrations VALUES(?,?)').bind(file.name,file.checksum)]);}

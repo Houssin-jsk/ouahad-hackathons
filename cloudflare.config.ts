@@ -21,6 +21,9 @@ export default defineConfig({
       GOOGLE_CLIENT_SECRET: bindings.secret(),
       DISCOVERY_DESK_ENABLED: bindings.text("true"),
       DISCOVERY_OWNER_USER_IDS: bindings.secret(),
+      // External evidence intake is opt-in, independent of owner/browser auth.
+      DISCOVERY_INTAKE_ENABLED: bindings.text("true"),
+      DISCOVERY_INTAKE_SECRET: bindings.secret(),
       EMAIL_DELIVERY_MODE: bindings.text("resend"),
       EMAIL_SIGNIN_MODE: bindings.text("disabled"),
       EMAIL_ADDRESS_MODE: bindings.text("public"),

@@ -1,3 +1,4 @@
+import {evidenceStatement as evidence} from './discovery/evidence-write.ts';
 import { createHash, randomUUID } from "node:crypto";
 import { collectBatches } from "./importer.ts";
 import type { Source, SourceObservation } from "./importer.ts";
@@ -28,19 +29,6 @@ export async function editionMatchIndex(db: Database) {
 }
 export async function possibleEditionMatches(db: Database, title: string, url: string) {
   return (await editionMatchIndex(db))(title,url);
-}
-
-function evidence(db: Database, observation: SourceObservation, editionId: string | null, runId: string | null) {
-  const { source, externalId, feedUrl, checkedAt, fields } = observation;
-  return statement(db, `
-    INSERT INTO source_evidence (source, external_id, edition_id, source_url, checked_at, observation, first_seen_run)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT (source, external_id) DO UPDATE SET
-      edition_id = COALESCE(excluded.edition_id, source_evidence.edition_id),
-      source_url = excluded.source_url, checked_at = excluded.checked_at, observation = excluded.observation
-    WHERE julianday(excluded.checked_at) >= julianday(source_evidence.checked_at)
-       OR (source_evidence.edition_id IS NULL AND excluded.edition_id IS NOT NULL)
-  `, source, externalId, editionId, feedUrl, checkedAt, JSON.stringify(fields), runId);
 }
 
 // Compose the same guarded proposal transaction for imports and explicit owner intake.
@@ -85,8 +73,8 @@ export type ImportMonitor = { runId: string; source: string; startedAt: string; 
 
 export async function importIntoD1(
   db: Database, sources: Source[],
-  { now = new Date(), seedOnly = false, monitor, clock = () => new Date() }: {
-    now?: Date; seedOnly?: boolean; monitor?: ImportMonitor; clock?: () => Date;
+  { now = new Date(), seedOnly = false, monitor, clock = () => new Date(), skipTotals=false }: {
+    now?: Date; seedOnly?: boolean; monitor?: ImportMonitor; clock?: () => Date; skipTotals?:boolean;
   } = {},
 ) {
   const stamp = now.toISOString();
@@ -109,13 +97,14 @@ export async function importIntoD1(
           SELECT 1 FROM sync_leases WHERE source = ? AND run_id = ? AND expires_at > ?
         ))`, runId, monitor.source, runId, finishedAt));
       const canonicalSeen = new Set<string>();
+      const matcher=staged.size?await editionMatchIndex(db):undefined;
       for (const row of staged.values()) {
         const { source, externalId, checkedAt, url: feedUrl } = row.provenance;
         const rawKey = JSON.stringify([source, externalId]);
         // A second feed/reference must not silently create a duplicate edition. Keep its evidence
         // in the candidate queue for an owner to compare; never merge by title or guess a relationship.
         const canonical = JSON.stringify([officialKey(row.eventUrl), row.title]);
-        const duplicate = canonicalSeen.has(canonical) || (await possibleEditionMatches(db, row.title, row.eventUrl))
+        const duplicate = canonicalSeen.has(canonical) || matcher!(row.title, row.eventUrl)
           .some((match) => match.id !== row.id && match.reason === "same-official-url" && match.title === row.title);
         if (duplicate) {
           statements.push(evidence(db, observed.get(rawKey) ?? {
@@ -165,7 +154,7 @@ export async function importIntoD1(
       report.push({ source, ok: false, error: message });
     }
   }
-  const totals = await db.prepare(`SELECT count(*) AS editions,
+  const totals = skipTotals?null:await db.prepare(`SELECT count(*) AS editions,
     count(*) FILTER (WHERE publication_state = 'draft') AS drafts,
     count(*) FILTER (WHERE publication_state = 'published') AS published
     FROM editions`).first();

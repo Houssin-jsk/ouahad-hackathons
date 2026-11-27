@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare-production";
 
 // Exercise exactly the cf build artifact and copied assets, entirely on local workerd/D1.
-export async function openProductionPreview(persist: string | false, port = 0) {
+export async function openProductionPreview(persist: string | false, port = 0, bindings:Record<string,string>={}) {
   const root = resolve(".cloudflare/output/v1/workers/default");
   const config = JSON.parse(await readFile(resolve(root, "worker.config.json"), "utf8"));
   const options = convertV4MiniflareOptions({
@@ -12,7 +12,7 @@ export async function openProductionPreview(persist: string | false, port = 0) {
     compatibilityDate: config.compatibilityDate, compatibilityFlags: ["nodejs_compat"],
     d1Databases: { DB: "ouahad-catalog-local" }, d1Persist: persist,
     bindings: { AUTH_MODE: "disabled", AUTH_ORIGIN: "https://hackathons.ouahad.space",
-      EMAIL_SIGNIN_MODE: "disabled", EMAIL_DELIVERY_MODE: "disabled", EMAIL_PUBLIC_ENABLED: "false" },
+      EMAIL_SIGNIN_MODE: "disabled", EMAIL_DELIVERY_MODE: "disabled", EMAIL_PUBLIC_ENABLED: "false",...bindings },
   });
   if (persist) options.resourcePersistencePath = resolve(persist);
   options.workers[0]!.config.assets = {

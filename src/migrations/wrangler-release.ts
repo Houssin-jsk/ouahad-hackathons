@@ -69,9 +69,12 @@ export function prepareRestoreSql(raw:string){
 export type Migration={name:string;checksum:string;bytesHash:string;path:string};
 export const sha=(text:string|Uint8Array)=>createHash('sha256').update(text).digest('hex');
 export const literal=(value:unknown):string=>value===null?'NULL':typeof value==='number'||typeof value==='bigint'?String(value):value instanceof Uint8Array?"X'"+Buffer.from(value).toString('hex')+"'":String(value).includes('\0')?"CAST(X'"+Buffer.from(String(value)).toString('hex')+"' AS TEXT)":"'"+String(value).replace(/'/g,"''")+"'";
-export async function releaseMigrations(){
+export async function releaseMigrations({historicalPack=false}={}){
  const folder=new URL('../../migrations/',import.meta.url);
- const names=(await readdir(folder)).filter(n=>/^\d+_.+\.sql$/.test(n)).sort();
+ const all=(await readdir(folder)).filter(n=>/^\d+_.+\.sql$/.test(n)).sort();
+ // Fixture-only access to the frozen 0008 pack. Remote release tools keep the
+ // default fail-closed guard when a newer, separately unapproved migration exists.
+ const names=historicalPack?all.filter(n=>(migrationNames as readonly string[]).includes(n)):all;
  if(JSON.stringify(names)!==JSON.stringify(migrationNames))throw new Error('Release supports exactly migrations 0001–0008; review any additional migration first.');
  return Promise.all(names.map(async name=>{const bytes=await readFile(new URL(name,folder));return {name,checksum:sha(bytes.toString('utf8').replace(/\r\n/g,'\n')),bytesHash:sha(bytes),path:fileURLToPath(new URL(name,folder))};}));
 }

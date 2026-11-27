@@ -8,7 +8,7 @@ import {releaseMigrations,checkHistory,inspectRelease,writeReleasePack,journalSq
 import {migrate} from '../src/local-d1.ts';
 
 test('Wrangler release pack preserves 0008 bytes and all seven canonical checksums',async t=>{
- const runtime=await fixtureDatabase();t.after(runtime.close);const files=await releaseMigrations();assert.equal((await inspectRelease(runtime.db,files)).pending[0],migration8);
+ const runtime=await fixtureDatabase();t.after(runtime.close);const files=await releaseMigrations({historicalPack:true});assert.equal((await inspectRelease(runtime.db,files)).pending[0],migration8);
  const history=(await runtime.db.prepare('SELECT name,checksum FROM catalog_migrations ORDER BY name').all<{name:string;checksum:string}>()).results;assert.equal(checkHistory(history,files),'before');
  assert.throws(()=>checkHistory(history.slice(1),files));assert.throws(()=>checkHistory(history.map((r,n)=>n? r:{...r,checksum:'incorrect'}),files));
  const dir=await mkdtemp(resolve('.local/migration-release-unit-'));await writeReleasePack(dir,{id:'11111111-1111-4111-8111-111111111111',name:'ouahad-discovery-test',accountId:'a'.repeat(32)},files);
@@ -17,12 +17,12 @@ test('Wrangler release pack preserves 0008 bytes and all seven canonical checksu
 });
 
 test('checksum mirror joins the migration transaction; a failing journal insert rolls back schema and ledger',async t=>{
- const runtime=await fixtureDatabase();t.after(runtime.close);const db=runtime.db,files=await releaseMigrations();await db.prepare(journalSql).run();await db.prepare(mirrorSql(files[7]!.checksum)).run();
+ const runtime=await fixtureDatabase();t.after(runtime.close);const db=runtime.db,files=await releaseMigrations({historicalPack:true});await db.prepare(journalSql).run();await db.prepare(mirrorSql(files[7]!.checksum)).run();
  await db.prepare("CREATE TRIGGER fixture_fail AFTER INSERT ON discovery_wrangler_migrations BEGIN SELECT RAISE(ABORT,'expected fixture failure'); END").run();
  const before=await applicationSnapshot(db),text=await readFile(files[7]!.path,'utf8');const statements=text.split(/^-- statement-break\s*$/m).map(s=>s.trim()).filter(Boolean).map(s=>db.prepare(s));
  await assert.rejects(()=>db.batch([...statements,db.prepare('INSERT INTO discovery_wrangler_migrations(name) VALUES(?)').bind(migration8)]));assert.deepEqual(await applicationSnapshot(db),before);
  await db.prepare('DROP TRIGGER fixture_fail').run();await db.batch([...statements,db.prepare('INSERT INTO discovery_wrangler_migrations(name) VALUES(?)').bind(migration8)]);
- assert.equal((await inspectRelease(db,files)).state,'after');assert.deepEqual(await migrate(db),[],'existing checksum runner also sees 0008 applied');
+ assert.equal((await inspectRelease(db,files)).state,'after');assert.deepEqual(await migrate(db),['0009_external_discovery.sql'],'0008 remains applied; only the new local intake migration runs');
  const after=await applicationSnapshot(db,before);for(const [name,row]of Object.entries(before.tables))if(!['catalog_migrations','discovery_wrangler_migrations'].includes(name))assert.deepEqual(after.tables[name],row,name);
  assert.equal(after.foreignKeyViolations,0);
  const stable=await applicationSnapshot(db);

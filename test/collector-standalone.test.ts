@@ -32,9 +32,9 @@ test('unsafe fields and incomplete or mixed source manifests are rejected',async
  assert.throws(()=>collectionReport({...r,batches:[{...b,parts:2}]},now));
  assert.throws(()=>collectionReport({...r,runId:'other'},now));
 });
-test('CLI lists sources without credentials; workflow has no send step, secret or automatic trigger',async()=>{
+test('CLI lists sources without credentials; submission is manual, owner/branch/revision guarded and separate from default collection',async()=>{
  const result=await promisify(execFile)(process.execPath,['src/discovery-collector-cli.ts','sources'],{env:{PATH:process.env.PATH,SystemRoot:process.env.SystemRoot}});assert.equal(JSON.parse(result.stdout).length,10);
  const workflow=await readFile('.github/workflows/external-collector-dry-run.yml','utf8');assert.match(workflow,/workflow_dispatch:/);assert.match(workflow,/timeout-minutes: 5/);assert.match(workflow,/cancel-in-progress: false/);assert.match(workflow,/contents: read/);assert.match(workflow,/default: false/);
- assert.doesNotMatch(workflow,/secrets\.|DISCOVERY_INTAKE|environment:|\bschedule:|\bpull_request:|\bpush:/);assert.doesNotMatch(workflow,/discovery-collector-cli\.ts send/);
+ assert.doesNotMatch(workflow,/\bschedule:|\bpull_request:|\bpush:/);assert.match(workflow,/!inputs.submit/);assert.match(workflow,/&& inputs.submit/);assert.match(workflow,/github.actor_id == '173981904'/);assert.match(workflow,/github.triggering_actor == 'Houssin-jsk'/);assert.match(workflow,/refs\/heads\/codex\/external-intake-release/);assert.match(workflow,/environment: discovery-intake/);assert.match(workflow,/test "\$GITHUB_SHA" = "\$APPROVED_SHA"/);assert.equal((workflow.match(/secrets\.DISCOVERY_INTAKE_SECRET/g)??[]).length,1);assert.match(workflow,/collect --sources hcp-tanger/);
  for(const action of workflow.matchAll(/uses: (\S+)/g))assert.match(action[1]!,/@[0-9a-f]{40}$/);
 });

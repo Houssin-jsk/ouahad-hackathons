@@ -11,6 +11,7 @@ import { catalogHandler } from "./web/catalog-handler.ts";
 import { reminderCron } from "./reminder-schedule.ts";
 import { dailyCron } from "./sync-schedule.ts";
 import {discoveryDeskConfig} from './discovery/config.ts';
+import {intakeConfig} from './discovery/intake.ts';
 
 export type SyncEnv = InferEnv<typeof config.worker>;
 
@@ -44,6 +45,7 @@ const worker = {
     return catalogHandler(request, env.DB, {
       auth: authConfig(env, false),
       discovery:discoveryDeskConfig(env,false),
+      intake:intakeConfig(env),
       ...(env.ASSETS ? { asset: async (assetRequest: Request) => {
         const asset = await env.ASSETS.fetch(assetRequest.url, { method: assetRequest.method });
         return new Response(assetRequest.method === "HEAD" ? null : new Uint8Array(await asset.arrayBuffer()), {

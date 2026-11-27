@@ -9,6 +9,8 @@ import { privateText } from "./private-i18n.ts";
 import { findSession } from "../private/session.ts";
 import { discoveryRoutes } from './discovery-routes.ts';
 import type { DiscoveryDeskConfig } from '../discovery/config.ts';
+import {discoveryIntake,type IntakeConfig} from '../discovery/intake.ts';
+import {intakePath} from '../discovery/intake-contract.ts';
 
 export const publicAssets = new Map([
   ["/catalog.css", "text/css; charset=utf-8"], ["/private.css", "text/css; charset=utf-8"],
@@ -22,7 +24,7 @@ export const publicAssets = new Map([
 for (const [family,weights] of [["instrument-serif",[400]],["ibm-plex-sans",[400,500,600]],["noto-naskh-arabic",[400]],["ibm-plex-sans-arabic",[400,500,600]]] as const) {
   for (const weight of weights) publicAssets.set(`/fonts/${family}-${weight}.ttf`,"font/ttf");
 }
-export type CatalogOptions = { auth: AuthConfig; discovery?:DiscoveryDeskConfig; now?: () => Date; asset?: (request: Request) => Promise<Response> };
+export type CatalogOptions = { auth: AuthConfig; discovery?:DiscoveryDeskConfig; intake?:IntakeConfig|null; now?: () => Date; asset?: (request: Request) => Promise<Response> };
 
 export async function catalogHandler(request: Request, db: Database, options: CatalogOptions) {
   const method = request.method, now = options.now ?? (() => new Date());
@@ -34,6 +36,7 @@ export async function catalogHandler(request: Request, db: Database, options: Ca
     } });
   try {
     const url = new URL(request.url), path = url.pathname;
+    if(path===intakePath)return discoveryIntake(request,db,options.intake??null,now());
     lang = languageOf(url.searchParams.get("lang"));
     const adminResult=await discoveryRoutes(request,db,options.auth,options.discovery,now);
     if(adminResult)return adminResult;

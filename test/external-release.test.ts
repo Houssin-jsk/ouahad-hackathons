@@ -1,0 +1,21 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,mkdtemp,mkdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {fixtureDatabase,applicationSnapshot} from '../scripts/migration-fixture.ts';
+import {journalSql,mirrorSql,sha} from '../src/migrations/wrangler-release.ts';
+import {externalReleaseFiles,inspectExternalRelease,writeExternalPack,externalJournalSql,externalMirrorSql} from '../src/migrations/external-release.ts';
+test('0009 release retains the frozen 0008 transport, is atomic, repeatable and preserves prior rows',async t=>{
+ const r=await fixtureDatabase();t.after(r.close);const files=await externalReleaseFiles(),db=r.db;
+ const statements=(text:string)=>text.split(/^-- statement-break\s*$/m).filter(s=>s.trim()).map(s=>db.prepare(s));
+ await db.prepare(journalSql).run();await db.prepare(mirrorSql(files[7]!.checksum)).run();await db.batch([...statements(await readFile(files[7]!.path,'utf8')),db.prepare('INSERT INTO discovery_wrangler_migrations(name) VALUES(?)').bind(files[7]!.name)]);
+ const before=await applicationSnapshot(db);assert.deepEqual((await inspectExternalRelease(db,files)).pending,[files[8]!.name]);
+ await mkdir('.local',{recursive:true});const folder=await mkdtemp(resolve('.local/external-release-'));await writeExternalPack(folder,files);assert.equal(sha(await readFile(resolve(folder,'migrations',files[8]!.name))),files[8]!.bytesHash);
+ await db.prepare(externalJournalSql).run();await db.prepare(externalMirrorSql(files[8]!.checksum)).run();
+ await db.prepare("CREATE TRIGGER fixture_external_fail AFTER INSERT ON external_wrangler_migrations BEGIN SELECT RAISE(ABORT,'fixture rollback'); END").run();
+ const apply=async()=>db.batch([...statements(await readFile(files[8]!.path,'utf8')),db.prepare('INSERT INTO external_wrangler_migrations(name) VALUES(?)').bind(files[8]!.name)]);
+ await assert.rejects(apply);assert.equal((await db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name='external_intake_receipts'").first())?.n,0);assert.equal((await db.prepare('SELECT count(*) AS n FROM catalog_migrations').first())?.n,8);
+ await db.prepare('DROP TRIGGER fixture_external_fail').run();await apply();assert.deepEqual((await inspectExternalRelease(db,files)).pending,[]);await assert.rejects(apply);
+ const after=await applicationSnapshot(db,before);assert.deepEqual(Object.fromEntries(Object.entries(after.tables).filter(([k])=>k!=='catalog_migrations')),Object.fromEntries(Object.entries(before.tables).filter(([k])=>k!=='catalog_migrations')));assert.equal(after.foreignKeyViolations,0);
+ await db.prepare('DROP TRIGGER external_wrangler_checksum').run();await assert.rejects(()=>inspectExternalRelease(db,files));
+});

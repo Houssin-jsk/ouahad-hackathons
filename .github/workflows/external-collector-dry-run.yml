@@ -1,9 +1,9 @@
-name: External collector dry run
+name: External collector (manual review intake)
 on:
   workflow_dispatch:
     inputs:
       submit:
-        description: Must remain false; this workflow cannot submit candidates
+        description: Submit one bounded HCP source collection to owner review (protected environment)
         type: boolean
         default: false
 permissions:
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/external-collector-first-run' && !inputs.submit
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.submit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -32,6 +32,44 @@ jobs:
       - name: Validate and report collection quality
         run: node scripts/report-collection.ts
       - name: Preserve sanitized public-source report only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-discovery-report
+          path: .local/discovery-external/public-report.json
+          retention-days: 1
+          if-no-files-found: ignore
+  submit:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && inputs.submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: discovery-intake
+    steps:
+      - name: Require the owner-approved immutable revision
+        env:
+          APPROVED_SHA: ${{ vars.APPROVED_COLLECTOR_SHA }}
+        run: test -n "$APPROVED_SHA" && test "$GITHUB_SHA" = "$APPROVED_SHA"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - run: node --test test/collector-standalone.test.ts
+      - name: Collect one approved public source without credentials
+        run: node src/discovery-collector-cli.ts collect --sources hcp-tanger --output .local/discovery-external/bundle.json
+      - name: Validate the complete bounded collection before submission
+        run: node scripts/report-collection.ts
+      - name: Submit once, then verify exact-payload replay
+        env:
+          DISCOVERY_INTAKE_URL: https://hackathons.ouahad.space/api/discovery/intake
+          DISCOVERY_INTAKE_SECRET: ${{ secrets.DISCOVERY_INTAKE_SECRET }}
+        run: |
+          node src/discovery-collector-cli.ts send --file .local/discovery-external/bundle.json
+          node src/discovery-collector-cli.ts send --file .local/discovery-external/bundle.json
+      - name: Preserve only the sanitized public report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
