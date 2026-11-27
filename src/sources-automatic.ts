@@ -9,6 +9,9 @@ import type { DiscoverySource } from "./discovery-config.ts";
 const HACK_CLUB = "https://hackclub.com/api/v1/events";
 const UCA = "https://cim.uca.ma/feed/";
 export type Fetcher = typeof fetch;
+// An already bounded transport can supply decoded text without a second
+// Response/UTF-8 stream round-trip. Legacy callers retain downloadText.
+export type SourceTextReader = (href:string,accept:string,attempt:()=>void)=>Promise<string>;
 
 const hackClubFeed = z.object({
   data: z.array(z.object({
@@ -79,6 +82,7 @@ export async function downloadText(
         await reader.cancel();
       }
     } catch (error) {
+      if(error instanceof Error&&'retryable' in error&&error.retryable===false)throw error;
       if (!retry || index === 2) {
         if(error instanceof Error&&['AbortError','TimeoutError'].includes(error.name))throw new Error(`Source request timed out (8 seconds per attempt): ${href}`);
         throw error;
@@ -131,14 +135,16 @@ function select(
 export function automaticSources(
   reviews: ReviewRow[], fetcher: Fetcher = fetch, checkedAt = (_source: string) => new Date().toISOString(),
   onAttempt = (_source: string) => {},
+  textReader?:SourceTextReader,
 ): Source[] {
+  const readText=textReader??((href:string,accept:string,attempt:()=>void)=>downloadText(fetcher,href,accept,attempt));
   const reviewed = (source: string, externalId: string) =>
     reviews.some((row) => row.source === source && row.externalId === externalId);
   return [
     {
       name: "uca-rss",
       async load() {
-        const xml = await downloadText(fetcher, UCA, "application/rss+xml", () => onAttempt("uca-rss"));
+        const xml = await readText(UCA, "application/rss+xml", () => onAttempt("uca-rss"));
         if (!validRss(xml)) {
           throw new Error("Invalid UCA RSS document");
         }
@@ -159,7 +165,7 @@ export function automaticSources(
     {
       name: "hack-club",
       async load() {
-        const body = await downloadText(fetcher, HACK_CLUB, "application/json", () => onAttempt("hack-club"));
+        const body = await readText(HACK_CLUB, "application/json", () => onAttempt("hack-club"));
         const { data } = hackClubFeed.parse(JSON.parse(body));
         return select("hack-club", HACK_CLUB, data.flatMap((event) => {
           // "both" programs can be online qualifiers for an in-person hackathon.
@@ -185,11 +191,12 @@ export const dailySourceNames = discoverySources.filter(({ enabled }) => enabled
 export function rssSource(
   config: DiscoverySource, reviews: ReviewRow[], fetcher: Fetcher = fetch,
   clock = () => new Date(), onAttempt = (_source: string) => {},
+  textReader?:SourceTextReader,
 ): Source {
   return {
     name: config.id,
     async load() {
-      const xml = await downloadText(fetcher, config.url, "application/rss+xml, application/xml", () => onAttempt(config.id));
+      const xml = await (textReader??((href,accept,attempt)=>downloadText(fetcher,href,accept,attempt)))(config.url, "application/rss+xml, application/xml", () => onAttempt(config.id));
       if (!validRss(xml)) throw new Error(`Invalid RSS document from ${config.id}`);
       const parsed: unknown = new XMLParser({
         parseTagValue: false, htmlEntities: true, isArray: (_name, path) => path === "rss.channel.item",
@@ -213,13 +220,14 @@ export function dailySources(
   reviews: ReviewRow[], fetcher: Fetcher = fetch,
   clock = () => new Date(), onAttempt = (_source: string) => {},
   registry: DiscoverySource[] = discoverySources,
+  textReader?:SourceTextReader,
 ): Source[] {
-  const legacy = automaticSources(reviews, fetcher, () => clock().toISOString(), onAttempt);
+  const legacy = automaticSources(reviews, fetcher, () => clock().toISOString(), onAttempt,textReader);
   return registry.filter(({ enabled }) => enabled).map((config) => {
     if (config.kind === "hack-club") {
       if (config.id !== "hack-club" || config.url !== HACK_CLUB) throw new Error("Unknown Hack Club API configuration");
       return legacy[1]!;
     }
-    return rssSource(config, reviews, fetcher, clock, onAttempt);
+    return rssSource(config, reviews, fetcher, clock, onAttempt,textReader);
   });
 }

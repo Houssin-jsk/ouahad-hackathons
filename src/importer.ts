@@ -14,7 +14,7 @@ export type SourceObservation = {
   checkedAt: string;
   fields: object;
 };
-export type Source = { name: string; load: () => Promise<Batch> };
+export type Source = { name: string; load: () => Promise<Batch>; attempts?:()=>number; origin?:string };
 export type Repository = {
   read: () => Promise<Opportunity[]>;
   write: (rows: Opportunity[]) => Promise<void>;

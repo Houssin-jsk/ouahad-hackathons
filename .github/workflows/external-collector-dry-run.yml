@@ -1,0 +1,45 @@
+name: External collector dry run
+on:
+  # Registration only: the job below explicitly skips push events.
+  # Removed immediately after GitHub registers this feature-branch workflow.
+  push:
+    branches: [codex/external-collector-first-run]
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: Must remain false; this workflow cannot submit candidates
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: external-discovery-collector
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/external-collector-first-run' && !inputs.submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Reproducible runtime dependencies, no lifecycle scripts
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Collector unit tests
+        run: node --test test/collector-standalone.test.ts
+      - name: Collect permitted public sources
+        run: node src/discovery-collector-cli.ts collect --output .local/discovery-external/bundle.json
+      - name: Validate and report collection quality
+        run: node scripts/report-collection.ts
+      - name: Preserve sanitized public-source report only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-discovery-report
+          path: .local/discovery-external/public-report.json
+          retention-days: 1
+          if-no-files-found: ignore
