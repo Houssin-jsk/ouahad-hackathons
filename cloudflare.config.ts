@@ -24,6 +24,12 @@ export default defineConfig({
       // External evidence intake is opt-in, independent of owner/browser auth.
       DISCOVERY_INTAKE_ENABLED: bindings.text("true"),
       DISCOVERY_INTAKE_SECRET: bindings.secret(),
+      // Publication infrastructure only. Automatic publication and AI stay off.
+      AUTO_PUBLICATION_ENABLED: bindings.text("false"),
+      OWNER_PUBLICATION_EMAIL_ENABLED: bindings.text("false"),
+      // A signed-in allowlisted owner must explicitly authorize a single test.
+      OWNER_PUBLICATION_TEST_ENABLED: bindings.text("true"),
+      AI_EXTRACTION_ENABLED: bindings.text("false"),
       EMAIL_DELIVERY_MODE: bindings.text("resend"),
       EMAIL_SIGNIN_MODE: bindings.text("disabled"),
       EMAIL_ADDRESS_MODE: bindings.text("public"),

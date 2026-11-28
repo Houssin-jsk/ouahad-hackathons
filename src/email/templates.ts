@@ -19,7 +19,7 @@ const editorial = "Georgia, 'Times New Roman', serif";
 const paragraph = (text: string) => `<p style="margin:0 0 20px;font:16px/1.65 ${bodyFont};color:${muted};">${escape(text)}</p>`;
 const source = (text: string) => `<span dir="auto" style="unicode-bidi:isolate;overflow-wrap:anywhere;word-break:break-word;">${escape(text)}</span>`;
 
-function layout(lang: ReminderLanguage, title: string, preheader: string, content: string) {
+export function layout(lang: ReminderLanguage, title: string, preheader: string, content: string, eyebrow:string=copy[lang].private) {
   const rtl = lang === "ar", dir = rtl ? "rtl" : "ltr", align = rtl ? "right" : "left";
   return `<!doctype html>
 <html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escape(title)}</title></head>
@@ -32,7 +32,7 @@ function layout(lang: ReminderLanguage, title: string, preheader: string, conten
 <table role="presentation" dir="${dir}" cellpadding="0" cellspacing="0" border="0"><tr><td width="48" valign="middle"><img src="https://hackathons.ouahad.space/icons/logo_black.png" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border:0;"></td><td valign="middle"><p dir="ltr" style="margin:0;font:11px/1.4 ${editorial};letter-spacing:1.6px;color:${ink};">OUAHAD SPACE</p><p dir="ltr" style="margin:2px 0 0;font:italic 22px/1.2 ${editorial};color:#077F64;">Hackathons</p></td></tr></table>
 </td></tr>
 <tr><td bgcolor="#FFFDF8" style="background-color:#FFFDF8;border:1px solid ${line};border-top:3px solid #3590DF;padding:28px 24px;">
-<p style="margin:0 0 24px;font:11px/1.6 ${bodyFont};letter-spacing:${rtl ? "0" : "1.8px"};color:${muted};">${escape(copy[lang].private)}</p>
+<p style="margin:0 0 24px;font:11px/1.6 ${bodyFont};letter-spacing:${rtl ? "0" : "1.8px"};color:${muted};">${escape(eyebrow)}</p>
 ${content}
 </td></tr>
 <tr><td style="padding:22px 8px 0;"><p style="margin:0;font:italic 17px/1.6 ${editorial};color:${ink};">${escape(copy[lang].footer)}</p><p dir="ltr" style="margin:6px 0 0;font:11px/1.6 ${bodyFont};letter-spacing:1px;color:${muted};">OUAHAD SPACE / HACKATHONS</p></td></tr>

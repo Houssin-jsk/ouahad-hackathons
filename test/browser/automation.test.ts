@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,mkdir} from 'node:fs/promises';
+import {chromium,webkit} from 'playwright';
+import {openLocalD1,migrate} from '../../src/local-d1.ts';
+import {listenCatalog} from '../../src/web/server.ts';
+import {loadReferenceCandidates} from '../../src/automation/reference.ts';
+import {privateText} from '../../src/web/private-i18n.ts';
+import {automationCopy} from '../../src/web/automation-page.ts';
+for(const engine of ['Chrome','WebKit'])test('owner automation controls: languages, RTL, authorization, CSRF and mobile — '+engine,{timeout:120000},async t=>{
+ const r=await openLocalD1(false);t.after(r.close);await migrate(r.db);await loadReferenceCandidates(r.db,JSON.parse(await readFile('data/automation-reference.json','utf8')));const prior=process.env.NODE_ENV;process.env.NODE_ENV='development';const app=await listenCatalog(r.db,{port:0,authEnvironment:{AUTH_MODE:'demo'},discovery:{owners:['dev-aya'],automation:{publicationAvailable:false,notificationLiveAvailable:false,localCapture:true}}});if(prior===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=prior;t.after(app.close);
+ const browser=engine==='Chrome'?await chromium.launch({channel:'chrome'}):await webkit.launch();t.after(()=>browser.close());const page=await browser.newPage();page.setDefaultTimeout(10000);await page.goto(app.url+'/admin/discovery/automation');await page.getByRole('button',{name:privateText.en.signin,exact:true}).click();await page.waitForURL(u=>u.pathname==='/admin/discovery/automation');assert.equal(await page.getByRole('heading',{name:automationCopy.en.title,exact:true}).count(),1);
+ for(const lang of ['en','fr','ar'] as const){await page.goto(app.url+'/admin/discovery/automation?lang='+lang);await page.getByRole('heading',{name:automationCopy[lang].title,exact:true}).waitFor();assert.equal(await page.locator('html').getAttribute('lang'),lang);if(lang==='ar')assert.equal(await page.locator('html').getAttribute('dir'),'rtl');assert.equal(await page.getByLabel(automationCopy[lang].enabled,{exact:true}).isChecked(),false);assert.equal(await page.getByLabel(automationCopy[lang].stop,{exact:true}).isChecked(),true);
+  for(const width of [320,390]){await page.setViewportSize({width,height:850});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);}
+  await mkdir('.local/automation',{recursive:true});await page.screenshot({path:`.local/automation/${engine.toLowerCase()}-${lang}.png`,fullPage:true});
+ }
+ await page.goto(app.url+'/admin/discovery/automation');await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.getByRole('button',{name:automationCopy.en.evaluate,exact:true}).first().click()]);assert.ok((await page.locator('body').innerText()).includes(automationCopy.en.dry));
+ await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.getByRole('button',{name:automationCopy.en.recheck,exact:true}).first().click()]);assert.equal((await r.db.prepare('SELECT count(*) AS n FROM automation_rechecks').first())?.n,1);
+ const csrf=await page.locator('input[name=csrf]').first().inputValue();const bad=await page.request.post(app.url+'/admin/discovery/automation',{headers:{Origin:'https://untrusted.invalid'},form:{csrf,action:'stop'}});assert.equal(bad.status(),403);
+ const missing=await page.request.post(app.url+'/admin/discovery/automation',{headers:{Origin:app.url},form:{action:'stop',csrf:'wrong'}});assert.equal(missing.status(),403);
+ await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});await page.setViewportSize({width:390,height:850});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>document.activeElement?.tagName!=='BODY'));
+ const context=await browser.newContext(),stranger=await context.newPage();await stranger.goto(app.url+'/admin/discovery/automation');await stranger.getByLabel(privateText.en.identity,{exact:true}).selectOption('dev-sami');await stranger.getByRole('button',{name:privateText.en.signin,exact:true}).click();await stranger.waitForURL(u=>u.pathname==='/admin/discovery/automation');assert.equal((await stranger.request.get(app.url+'/admin/discovery/automation')).status(),403);const denied=await stranger.request.post(app.url+'/admin/discovery/automation',{headers:{Origin:app.url},form:{action:'stop'}});assert.equal(denied.status(),403);
+ const anonymous=await browser.newContext();assert.equal((await anonymous.request.post(app.url+'/admin/discovery/automation',{headers:{Authorization:'Discovery-HMAC '+'a'.repeat(64)},form:{action:'publish'}})).status(),401);assert.equal((await r.db.prepare('SELECT count(*) AS n FROM editions').first())?.n,0);assert.equal((await r.db.prepare('SELECT enabled FROM automation_control WHERE id=1').first())?.enabled,0);
+});

@@ -1,3 +1,5 @@
+import {authorizePublicationNotice} from "../automation/notifications.ts";
+import {authorizePublicationTest} from "../automation/email-test.ts";
 import type { Database } from "../local-d1.ts";
 import type { ResendConfig } from "./config.ts";
 import { attemptDelivery,enqueueEmail,type Delivery,type Envelope } from "./queue.ts";
@@ -5,6 +7,7 @@ import { reconcileUserReminders,renderReminder } from "../private/reminders.ts";
 import { emailId,unseal } from "./crypto.ts";
 
 export async function authorizeTransactionalEmail(db:Database,row:Delivery,envelope:Envelope,now:Date){
+  if(row.kind==="publication")return row.challenge_id?.startsWith('owner-publication-test:')?authorizePublicationTest(db,row.id,row.user_id,envelope.mail.to[0]!,now):authorizePublicationNotice(db,row.id,row.user_id,envelope.mail.to[0]!);
   if(row.kind!=="reminder")return Boolean(await db.prepare(`SELECT c.id FROM email_signin_challenges c JOIN private_sessions s ON s.token_hash=c.session_hash
     WHERE c.id=? AND c.transport='resend' AND c.purpose=? AND c.email=? AND c.used_at IS NULL AND c.attempts<5 AND c.expires_at>? AND s.expires_at>?
     AND ((c.purpose='signin' AND c.account_id IS NULL) OR (c.purpose='reminder-address' AND c.account_id=s.user_id AND c.account_id=?))`)
@@ -24,6 +27,7 @@ export async function authorizeTransactionalEmail(db:Database,row:Delivery,envel
     .bind(plan.id,row.user_id,plan.version,row.generation,guard.settingsVersion,envelope.mail.to[0]!,guard.intent,guard.facts,guard.catalogId,guard.catalogId,guard.approvedRevision).first());
 }
 async function rolloutAllows(db:Database,config:ResendConfig,row:Delivery,envelope:Envelope){
+  if(row.kind==="publication"&&(!config.ownerPublicationEnabled||!envelope.mail.to.every(a=>config.ownerAddresses.includes(a))))return false;
   if(config.allowedKinds&&!config.allowedKinds.includes(row.kind))return false;
   if(config.ownerOnly&&(!envelope.mail.to.every(address=>config.ownerAddresses.includes(address))
     ||config.ownerUserIds&&(!row.user_id||!config.ownerUserIds.includes(row.user_id))))return false;
@@ -54,7 +58,7 @@ export async function runTransactionalEmailJob(db:Database,config:ResendConfig,{
     error_code='expired',encrypted_payload=NULL,updated_at=? WHERE expires_at<=? AND state IN ('queued','retry_wait','quota_wait')`)
     .bind(now.toISOString(),now.toISOString()).run();
   if(reminders)await planLiveReminders(db,config,origin,now);
-  const rows=(await db.prepare("SELECT id FROM email_deliveries WHERE state IN ('queued','retry_wait','quota_wait','sending') AND next_attempt_at<=? ORDER BY CASE WHEN kind='reminder' THEN 1 ELSE 0 END,created_at,id LIMIT ?").bind(now.toISOString(),Math.min(20,limit)).all<{id:string}>()).results;
+  const rows=(await db.prepare("SELECT id FROM email_deliveries WHERE state IN ('queued','retry_wait','quota_wait','sending') AND next_attempt_at<=? AND(kind!='publication' OR ?=1) ORDER BY CASE WHEN kind IN ('reminder','publication') THEN 1 ELSE 0 END,created_at,id LIMIT ?").bind(now.toISOString(),Number(Boolean(config.ownerPublicationEnabled)),Math.min(20,limit)).all<{id:string}>()).results;
   const results=[];for(const row of rows){
     if(config.allowedKinds){const kind=await db.prepare("SELECT kind FROM email_deliveries WHERE id=?").bind(row.id).first<Delivery["kind"]>("kind");if(!kind||!config.allowedKinds.includes(kind))continue;}
     if(config.ownerOnly){const cipher=await db.prepare("SELECT encrypted_payload FROM email_deliveries WHERE id=?").bind(row.id).first<string>("encrypted_payload");if(!cipher)continue;try{const mail=unseal<Envelope>(cipher,config.encryptionKey,row.id).mail;if(!mail.to.every((address)=>config.ownerAddresses.includes(address)))continue;}catch{continue;}}

@@ -1,4 +1,5 @@
-import { accountEmailConfig, resendConfig } from "./email/config.ts";
+import { accountEmailConfig, resendConfig,publicationEmailConfig } from "./email/config.ts";
+import {runOwnerNotifications} from './automation/notifications.ts';
 import { runTransactionalEmailJob } from "./email/service.ts";
 import type { ExportedHandler, ScheduledController } from "@cloudflare/workers-types";
 import type { InferEnv } from "cf/config";
@@ -19,7 +20,14 @@ export type SyncEnv = InferEnv<typeof config.worker>;
 export async function runWorkerEmailJob(env:SyncEnv,now=new Date()){
   const config=env.EMAIL_REMINDER_MODE===undefined?resendConfig(env):accountEmailConfig(env,"reminder");
   if(!config||env.EMAIL_REMINDER_MODE===undefined&&!config.publicEnabled)return {state:"disabled"};
-  return runTransactionalEmailJob(env.DB,config,{now,origin:env.AUTH_ORIGIN,limit:2});
+  const results=await runTransactionalEmailJob(env.DB,config,{now,origin:env.AUTH_ORIGIN,limit:2});
+  // Reuse the existing reminder invocation; never add/change a Cron expression.
+  // Its own deployment and database opt-ins are independent of auto-publication.
+  if(String(env.OWNER_PUBLICATION_EMAIL_ENABLED)==='true'){
+    const owner=publicationEmailConfig(env);
+    if(owner){const notice=await runOwnerNotifications(env.DB,{capture:false,config:owner,liveAvailable:true,now});console.log(JSON.stringify({type:'owner-publication-email',state:notice.state,results:notice.results.map(r=>({state:r.state}))}));}
+  }
+  return results;
 }
 
 const worker = {

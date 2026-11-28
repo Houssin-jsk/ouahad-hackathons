@@ -1,3 +1,4 @@
+import {participationCopy,feeLines} from '../participation-copy.ts';
 import { catalogCopy } from "./catalog-copy.ts";
 import { catalogIcon } from "./catalog-icons.ts";
 import { audiences } from "../catalog-read.ts";
@@ -185,13 +186,14 @@ function summary(entry: PublicListing, lang: Language) {
 }
 function onlineCue(stage:Stage,lang:Language,stale=false){const c=catalogCopy[lang];return stage.moroccoEligibility.status==="confirmed"&&!stale?c.onlineConfirmed:stage.moroccoEligibility.status==="excluded"?c.onlineExcluded:c.onlineUnknown;}
 function cutoff(stage:Stage,lang:Language){return stage.registrationDeadline?date(stage.registrationDeadline,lang):`<span class="unpublished">${catalogCopy[lang].cutoffUnknown}</span>`;}
+export function participationDisclosure(entry:Pick<PublicListing,'participation'>,lang:Language,compact=false){const p=entry.participation;if(!p)return '';const t=participationCopy[lang];return `<section class="timing-note participation-disclosure" aria-label="${html(t.fees)}"><strong>${html(t.fees)}</strong>${p.fees.length?`<ul>${feeLines(p,lang).map(v=>`<li><bdi>${html(v)}</bdi></li>`).join('')}</ul>`:''}${p.feeCoverage!=='complete'?`<p>${html(t.unknown)}</p>`:''}${!compact&&p.audience?`<p><strong>${html(t.conditions)}:</strong> <bdi>${html(p.audience)}</bdi>${p.conditions.length?' · '+p.conditions.map(html).join(' · '):''}</p>`:''}</section>`;}
 function card(entry: PublicListing, context: Context) {
   const {filters,section}=context,lang=filters.lang,t=messages[lang],c=catalogCopy[lang],stage=stageFor(entry,filters);
   return `<article class="card agenda-row" aria-label="${html(entry.title)}">
     <div class="row-main"><h3><a class="card-details" href="${html(detailHref(entry.id,filters,section))}" aria-label="${t.details}: ${html(entry.title)}">${published(entry.title)}</a></h3>
       <p class="card-place">${stage.format==="online"?html(onlineCue(stage,lang,entry.evidence.stale&&!entry.archived)):where(stage,lang)}</p>
       <p class="card-route">${labels(lang)[stage.category]}</p>
-      <div class="row-status">${statusBadge(entry,lang)}</div></div>
+      <div class="row-status">${statusBadge(entry,lang)}</div>${participationDisclosure(entry,lang,true)}</div>
     <dl class="row-cutoff"><div><dt>${c.deadline}</dt><dd>${cutoff(stage,lang)}</dd></div></dl>
   </article>`;
 }
@@ -338,8 +340,9 @@ export function detail(entry:PublicListing,context:Context={filters:parseFilters
   const open=Boolean(!entry.archived&&entry.confirmedOpen&&registration?.status==="open"&&registration.moroccoEligibility.status==="confirmed");
   const decisionStage=registration??stage,checkUrl=registration?.applicationUrl??entry.eventUrl;
   const decision=`<aside class="decision-panel" aria-labelledby="decision-title"><p class="kicker" id="decision-title">${c.decision}</p>
-    ${statusBadge(entry,lang)}<dl class="decision-cutoff"><div><dt>${c.deadline}</dt><dd>${catalogIcon("star")}${cutoff(decisionStage,lang)}</dd></div></dl>
+    ${statusBadge(entry,lang)}${participationDisclosure(entry,lang)}<dl class="decision-cutoff"><div><dt>${c.deadline}</dt><dd>${catalogIcon("star")}${cutoff(decisionStage,lang)}</dd></div></dl>
     ${decisionStage.registrationDeadline&&!decisionStage.registrationDeadline.includes("T")?`<p class="precision-note">${c.dateOnly}</p>`:""}
+    ${decisionStage.registrationCheck?.status==="open"&&decisionStage.status==="open"&&decisionStage.registrationDeadline&&!decisionStage.registrationDeadline.includes("T")?`<p class="verification-date">${c.registrationChecked}: ${date(decisionStage.registrationCheck.checkedAt,lang)}</p>`:""}
     ${decisionStage.format==="online"?`<p class="decision-eligibility">${html(onlineCue(decisionStage,lang))}</p>`:""}
     ${open?external(registration!.applicationUrl,t.applyOfficial,"button apply-button"):!entry.archived?external(checkUrl,c.check,"check-organizer"):""}
     ${context.privateSave?`<a class="button save-button" href="${html(context.privateSave.href)}">${catalogIcon("bookmark")}${c.save}</a><p class="save-help">${c.saveHelp}</p>`:""}

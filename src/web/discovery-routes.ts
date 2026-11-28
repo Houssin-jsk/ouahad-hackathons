@@ -1,4 +1,10 @@
 import type { Database } from '../local-d1.ts';
+import {automationPage} from './automation-page.ts';
+import {automationControl} from '../automation/policy.ts';
+import {saveAutomationSettings,runAutomation} from '../automation/service.ts';
+import {runOwnerNotifications} from '../automation/notifications.ts';
+import {sendPublicationTest} from '../automation/email-test.ts';
+import {publicationTestPage} from './publication-test-page.ts';
 import type { AuthConfig } from '../private/auth-config.ts';
 import {findSession,validCsrf} from '../private/session.ts';
 import type {DiscoveryDeskConfig} from '../discovery/config.ts';
@@ -36,6 +42,29 @@ export async function discoveryRoutes(request:Request,db:Database,auth:AuthConfi
   if(method==='POST'){
    if(request.headers.get('origin')!==url.origin)throw new DeskError('invalid',403);
    data=await form(request);if(!validCsrf(session,data.get('csrf')??''))throw new DeskError('invalid',403);
+   if(path==='/admin/discovery/notification-test'){
+    only(data,['command','confirm']);
+    if(!config.publicationTestEnabled||!config.publicationEmail||data.get('confirm')!=='send-one-owner-test')throw new DeskError('invalid',403);
+    await sendPublicationTest(db,config.publicationEmail,session.user_id,data.get('command')??'',lang,now());
+    return redirect('/admin/discovery/notification-test');
+   }
+   if(path==='/admin/discovery/automation'){
+    only(data,['action','enabled','stop','notifications','maximum','version','source','allow','candidate','command']);
+    const action=data.get('action'),control=await automationControl(db),automation=config.automation??{publicationAvailable:false,notificationLiveAvailable:false};
+    if(action==='settings'||action==='source'){
+     if(Number(data.get('version'))!==control.version)throw new DeskError('stale',409);
+     await saveAutomationSettings(db,session.user_id,{version:control.version,enabled:action==='source'?!!control.enabled:data.get('enabled')==='yes',emergencyStop:action==='source'?!!control.emergency_stop:data.get('stop')==='yes',notifications:action==='source'?!!control.notifications_enabled:data.get('notifications')==='yes',maxPerRun:action==='source'?control.max_per_run:Number(data.get('maximum')),...action==='source'?{source:data.get('source'),sourceEnabled:data.get('allow')==='yes'}:{}},now());
+    }else if(action==='stop')await saveAutomationSettings(db,session.user_id,{version:control.version,enabled:false,emergencyStop:true,notifications:!!control.notifications_enabled,maxPerRun:control.max_per_run},now());
+    else if(action==='evaluate'||action==='publish'){
+     const candidate=data.get('candidate')??'',command=data.get('command')??'';if(!/^e-\d+$/.test(candidate)||!/^[\w-]{1,100}$/.test(command))throw new DeskError('invalid');
+     await runAutomation(db,session.user_id,automation,{now:now(),runId:command,ids:[candidate],dryRun:action!=='publish'});
+    }else if(action==='recheck'){
+     const candidate=data.get('candidate')??'';if(!/^e-\d+$/.test(candidate)||!await deskCandidate(db,candidate))throw new DeskError('invalid');
+     await db.prepare("INSERT INTO automation_rechecks VALUES(?,?,?,'pending') ON CONFLICT(candidate_id) DO UPDATE SET requested_by=excluded.requested_by,requested_at=excluded.requested_at,state='pending'").bind(candidate,session.user_id,now().toISOString()).run();
+    }else if(action==='capture'&&automation.localCapture)await runOwnerNotifications(db,{capture:true,language:lang,now:now()});
+    else throw new DeskError('invalid');
+    return redirect('/admin/discovery/automation');
+   }
    if(path==='/admin/discovery/run'){
     only(data,['command']);const result=await runFromDesk(db,config,session.user_id,data.get('command')??'',now);
     return redirect('/admin/discovery/runs/'+encodeURIComponent(result.run_id));
@@ -50,6 +79,8 @@ export async function discoveryRoutes(request:Request,db:Database,auth:AuthConfi
   }
   if(path==='/admin/discovery')return send(200,overviewPage(await deskOverview(db,now()),await manualAvailability(db,now()),lang,session,config.replay,config.manualRuns));
   if(path==='/admin/discovery/sources')return send(200,sourcesPage(await deskOverview(db,now()),lang,session,config.replay));
+  if(path==='/admin/discovery/automation')return send(200,await automationPage(db,lang,session,config.automation??{publicationAvailable:false,notificationLiveAvailable:false}));
+  if(path==='/admin/discovery/notification-test')return send(200,await publicationTestPage(db,lang,session,!!config.publicationTestEnabled&&!!config.publicationEmail));
   if(path==='/admin/discovery/inbox'){
    const state=url.searchParams.get('state')??'awaiting',page=Number(url.searchParams.get('page')??1);
    if(!['awaiting','all','pending','deferred','duplicate','approved','rejected'].includes(state)||!Number.isSafeInteger(page)||page<1||page>100000)throw new DeskError('invalid');

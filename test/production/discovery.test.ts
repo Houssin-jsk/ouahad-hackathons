@@ -19,10 +19,15 @@ test('built Worker enforces the owner gate and two-step publication through real
  await importIntoD1(db,[{name:'release-test',load:async()=>({records:[],observations:[{source:'release-test',externalId:'edition',feedUrl:'https://official.example/feed',checkedAt:now.toISOString(),fields:facts}]})}],{now});
  const send=async(path:string,account=owner,data?:URLSearchParams)=>{const response=await runtime.dispatchFetch(origin+path,{method:data?'POST':'GET',redirect:'manual',headers:{Cookie:account.setCookie.split(';')[0]!,Origin:origin,...(data?{'Content-Type':'application/x-www-form-urlencoded'}:{})},...(data?{body:data.toString()}:{})});return {status:response.status,location:response.headers.get('location'),body:await response.text()};};
  const raw='/admin/discovery/candidates/e-1';
- for(const path of ['/admin/discovery','/admin/discovery/sources','/admin/discovery/inbox',raw,'/admin/discovery/runs/unknown'])assert.equal((await send(path,other)).status,403);
+ for(const path of ['/admin/discovery','/admin/discovery/sources','/admin/discovery/inbox','/admin/discovery/automation',raw,'/admin/discovery/runs/unknown'])assert.equal((await send(path,other)).status,403);
  for(const action of ['approve','reject','defer','duplicate'])assert.equal((await send(raw,other,new URLSearchParams({csrf:other.session.csrf,action}))).status,403);
  assert.equal((await send('/admin/discovery/run',other,new URLSearchParams({csrf:other.session.csrf,command:crypto.randomUUID()}))).status,403);
  assert.equal((await runtime.dispatchFetch(origin+'/admin/discovery',{redirect:'manual'})).status,303);
+ for(const lang of ['en','fr','ar']){const automation=await send('/admin/discovery/automation?lang='+lang);assert.equal(automation.status,200);assert.match(automation.body,new RegExp('lang="'+lang+'"'));}
+ for(const action of ['settings','source','stop','evaluate','publish','recheck','capture'])assert.equal((await send('/admin/discovery/automation',other,new URLSearchParams({csrf:other.session.csrf,action,candidate:'e-1',command:crypto.randomUUID()}))).status,403);
+ assert.equal((await send('/admin/discovery/automation',owner,new URLSearchParams({csrf:'invalid',action:'stop'}))).status,403);
+ assert.equal((await send('/admin/discovery/automation',owner,new URLSearchParams({csrf:owner.session.csrf,action:'evaluate',candidate:'e-1',command:crypto.randomUUID()}))).status,303);
+ assert.equal((await db.prepare('SELECT enabled FROM automation_control WHERE id=1').first())?.enabled,0);
  const viewed=await send(raw);assert.equal(viewed.status,200);assert.match(viewed.body,/name="reviewTag" value="[a-f0-9]{64}"/);
  const values=new URLSearchParams({csrf:owner.session.csrf,action:'approve',version:'0',reviewTag:/name="reviewTag" value="([a-f0-9]{64})"/.exec(viewed.body)![1]!,note:'Checked official evidence',attest:'yes',evidenceUrl:facts.eventUrl,category:'international-online',format:'online',registrationStatus:'unknown',eligibility:'unknown'});
  const drafted=await send(raw,owner,values);assert.equal(drafted.status,303);assert.match(drafted.location!,/\/candidates\/r-/);
@@ -37,5 +42,5 @@ test('built Worker enforces the owner gate and two-step publication through real
  assert.equal((await send(drafted.location!,owner,publish)).status,409,'replayed publication cannot publish twice');
  assert.equal((await db.prepare('SELECT count(*) AS n FROM owner_actions').first())?.n,1);
  assert.equal((await send('/admin/discovery/run',owner,new URLSearchParams({csrf:owner.session.csrf,command:crypto.randomUUID()}))).status,409,'production HTTP discovery remains disabled');
- assert.equal((await db.prepare('SELECT count(*) AS n FROM email_deliveries').first())?.n,0);
+ assert.equal((await db.prepare('SELECT count(*) AS n FROM email_deliveries').first())?.n,0);assert.equal((await db.prepare('SELECT count(*) AS n FROM publication_notifications').first())?.n,1);assert.equal((await db.prepare('SELECT state FROM publication_notifications').first())?.state,'pending');
 });

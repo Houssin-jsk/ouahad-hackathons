@@ -6,7 +6,7 @@ import {fixtureDatabase,applicationSnapshot} from '../scripts/migration-fixture.
 import {journalSql,mirrorSql,sha} from '../src/migrations/wrangler-release.ts';
 import {externalReleaseFiles,inspectExternalRelease,writeExternalPack,externalJournalSql,externalMirrorSql} from '../src/migrations/external-release.ts';
 test('0009 release retains the frozen 0008 transport, is atomic, repeatable and preserves prior rows',async t=>{
- const r=await fixtureDatabase();t.after(r.close);const files=await externalReleaseFiles(),db=r.db;
+ const r=await fixtureDatabase();t.after(r.close);const files=await externalReleaseFiles({historicalPack:true}),db=r.db;
  const statements=(text:string)=>text.split(/^-- statement-break\s*$/m).filter(s=>s.trim()).map(s=>db.prepare(s));
  await db.prepare(journalSql).run();await db.prepare(mirrorSql(files[7]!.checksum)).run();await db.batch([...statements(await readFile(files[7]!.path,'utf8')),db.prepare('INSERT INTO discovery_wrangler_migrations(name) VALUES(?)').bind(files[7]!.name)]);
  const before=await applicationSnapshot(db);assert.deepEqual((await inspectExternalRelease(db,files)).pending,[files[8]!.name]);

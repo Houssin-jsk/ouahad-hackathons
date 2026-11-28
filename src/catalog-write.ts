@@ -32,14 +32,14 @@ export async function possibleEditionMatches(db: Database, title: string, url: s
 }
 
 // Compose the same guarded proposal transaction for imports and explicit owner intake.
-export function proposal(db: Database, row: Opportunity, now: string, seedOnly: boolean, runId: string | null) {
+export function proposal(db: Database, row: Opportunity, now: string, seedOnly: boolean, runId: string | null, revisionId?:string) {
   const { firstImportedAt, publication: _draft, ...snapshot } = row;
   const { checkedAt: _fetched, ...sourceIdentity } = snapshot.provenance;
   const digest = createHash("sha256")
     .update(JSON.stringify({ ...snapshot, provenance: sourceIdentity })).digest("hex");
   const { id } = row;
   const competition = `competition:${id}`;
-  const revision = randomUUID();
+  const revision = revisionId??randomUUID();
   const stages = eventStages(row);
   const changed = "last_fingerprint IS NOT ? AND (? = 0 OR last_fingerprint IS NULL)";
   const seedFlag = Number(seedOnly);
@@ -224,9 +224,14 @@ export async function decideRevision(
   note: string | null = null, now = new Date(),
   audit: { actorUserId?: string; before?: Statement[]; after?: Statement[] } = {},
 ) {
+  const results = await db.batch(decisionStatements(db,action,editionId,revisionId,note,now,audit));
+  const decided = results[audit.before?.length ?? 0];
+  if (decided?.meta.changes !== 1) throw new Error("No matching pending revision. Inspect the edition again before deciding.");
+}
+export function decisionStatements(db:Database,action:'publish'|'reject',editionId:string,revisionId:string,note:string|null,now:Date,audit:{actorUserId?:string;before?:Statement[];after?:Statement[]}={}){
   const stamp = now.toISOString();
   const outcome = action === "publish" ? "approved" : "rejected";
-  const results = await db.batch([
+  return [
     ...(audit.before ?? []),
     statement(db, `UPDATE edition_revisions SET review_state = ?, decided_at = ?, decision_note = ?
       WHERE edition_id = ? AND id = ? AND review_state = 'pending'
@@ -241,11 +246,7 @@ export async function decideRevision(
       WHERE id = ? AND pending_revision_id = ? AND changes() = 1`,
     action, action, revisionId, editionId, revisionId),
     ...(audit.after ?? []),
-  ]);
-  const decided = results[audit.before?.length ?? 0];
-  if (decided?.meta.changes !== 1) {
-    throw new Error("No matching pending revision. Inspect the edition again before deciding.");
-  }
+  ];
 }
 
 export async function withdrawEdition(db: Database, id: string, note: string, now = new Date()) {

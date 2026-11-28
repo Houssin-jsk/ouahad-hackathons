@@ -1,3 +1,4 @@
+import {participationSchema} from '../participation.ts';
 import { createHash,randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Database } from '../local-d1.ts';
@@ -19,7 +20,7 @@ const state=z.enum(['confirmed','unconfirmed','conflicting']);
 export const dateFields=['registrationDeadline','eventStart','eventEnd','submissionDeadline'] as const;
 const text=(data:URLSearchParams,key:string)=>data.get(key)?.trim()||'';
 export function identityKey(facts:Facts){return createHash('sha256').update(JSON.stringify([officialKey(String(facts.eventUrl)),titleKey(String(facts.title))])).digest('hex');}
-export function needsAcknowledgement(c:DeskCandidate){return factStates(c).some(f=>f.state==='conflicting'||c.approved&&JSON.stringify(c.approved[f.key]??null)!==JSON.stringify(f.value));}
+export function needsAcknowledgement(c:DeskCandidate){return Boolean(c.approved&&JSON.stringify(c.approved.participation??null)!==JSON.stringify(c.facts.participation??null))||factStates(c).some(f=>f.state==='conflicting'||c.approved&&JSON.stringify(c.approved[f.key]??null)!==JSON.stringify(f.value));}
 
 export function assessedDraft(candidate:DeskCandidate,data:URLSearchParams,now:Date,provenance?:Candidate['provenance']){
  if(data.get('attest')!=='yes')throw new DeskError('attest',400,'attest');
@@ -38,7 +39,9 @@ export function assessedDraft(candidate:DeskCandidate,data:URLSearchParams,now:D
  const nullable=(key:string)=>text(data,key)||null;
  const eligibility=z.enum(['unknown','confirmed','excluded']).parse(data.get('eligibility')??'unknown');
  const registration=z.enum(['unknown','open','closed']).parse(data.get('registrationStatus')??'unknown');
+ const participation=participationSchema.safeParse(candidate.facts.participation);
  const input:Candidate={
+  ...participation.success?{participation:participation.data}:{},
   title:String(candidate.facts.title??''),eventUrl:z.url({protocol:/^https?$/}).parse(String(candidate.facts.eventUrl??'')),
   category:z.enum(['morocco','international-online']).parse(data.get('category')),
   format:z.enum(['unknown','online','in-person','hybrid']).parse(data.get('format')),

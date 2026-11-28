@@ -21,6 +21,7 @@ export const catalogCopy = {
     "check": "Check organizer’s site",
     "source": "Official source",
     "dateOnly": "Date only · time not published",
+    "registrationChecked": "Registration checked",
     "overview": "About this opportunity",
     "stageCue": "Check the stage requirements below.",
     "order": "Verified open deadlines first, then open opportunities with unconfirmed cutoffs."
@@ -47,6 +48,7 @@ export const catalogCopy = {
     "check": "Consulter le site de l’organisateur",
     "source": "Source officielle",
     "dateOnly": "Date seule · heure non publiée",
+    "registrationChecked": "Inscriptions vérifiées",
     "overview": "À propos de cette opportunité",
     "stageCue": "Consultez les conditions des étapes ci-dessous.",
     "order": "Dates limites des inscriptions ouvertes en premier, puis opportunités ouvertes sans date limite confirmée."
@@ -73,6 +75,7 @@ export const catalogCopy = {
     "check": "تحقق من موقع المنظم",
     "source": "المصدر الرسمي",
     "dateOnly": "تاريخ فقط · الساعة غير منشورة",
+    "registrationChecked": "آخر تحقق من التسجيل",
     "overview": "حول هذه الفرصة",
     "stageCue": "تحقق من شروط المراحل أدناه.",
     "order": "تظهر أولاً آجال التسجيل المفتوح المؤكد، ثم الفرص المفتوحة ذات الآجال غير المؤكدة."

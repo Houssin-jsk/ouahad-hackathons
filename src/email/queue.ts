@@ -3,7 +3,7 @@ import type { Database } from "../local-d1.ts";
 import type { ResendConfig } from "./config.ts";
 import { emailId,seal,unseal } from "./crypto.ts";
 import { sendResend,type Mail } from "./resend.ts";
-export type Delivery={id:string;kind:"signin"|"reminder-address"|"reminder";user_id:string|null;challenge_id:string|null;reminder_id:string|null;generation:number|null;encrypted_payload:string|null;state:string;attempts:number;uncertain:number;next_attempt_at:string;first_attempt_at:string|null;expires_at:string;provider_id:string|null;accepted_at:string|null;error_code:string|null;created_at:string;updated_at:string};
+export type Delivery={id:string;kind:"signin"|"reminder-address"|"reminder"|"publication";user_id:string|null;challenge_id:string|null;reminder_id:string|null;generation:number|null;encrypted_payload:string|null;state:string;attempts:number;uncertain:number;next_attempt_at:string;first_attempt_at:string|null;expires_at:string;provider_id:string|null;accepted_at:string|null;error_code:string|null;created_at:string;updated_at:string};
 export type Envelope={mail:Mail;reminderPayload?:string};
 export async function enqueueEmail(db:Database,config:ResendConfig,kind:Delivery["kind"],identity:string,mail:Omit<Mail,"from">,expires:Date,now:Date,refs:{user?:string|null;challenge?:string;reminder?:string;generation?:number;reminderPayload?:string}={}){
   const id=emailId(["resend-v1",kind,identity]);
@@ -40,9 +40,9 @@ export async function attemptDelivery(db:Database,config:ResendConfig,id:string,
     const finish=async(state:string,code:string)=>{await db.prepare("UPDATE email_deliveries SET state=?,error_code=?,encrypted_payload=NULL,updated_at=? WHERE id=?").bind(state,code,time,id).run();return {state,code};};
     if(row.expires_at<=time)return finish(row.uncertain?"unknown":"cancelled","expired");
     if(row.attempts>=3||row.first_attempt_at&&now.getTime()-Date.parse(row.first_attempt_at)>=23*3600_000)return finish(row.uncertain?"unknown":"failed","retry_window_ended");
-    if(row.kind==="reminder"&&await db.prepare("SELECT id FROM email_deliveries WHERE kind!='reminder' AND state IN ('queued','retry_wait','quota_wait','sending') AND next_attempt_at<=? AND expires_at>? LIMIT 1").bind(time,time).first())return {state:"deferred",code:"codes_priority"};
+    if(["reminder","publication"].includes(row.kind)&&await db.prepare("SELECT id FROM email_deliveries WHERE kind IN ('signin','reminder-address') AND state IN ('queued','retry_wait','quota_wait','sending') AND next_attempt_at<=? AND expires_at>? LIMIT 1").bind(time,time).first())return {state:"deferred",code:"codes_priority"};
     let envelope:Envelope;try{envelope=unseal<Envelope>(row.encrypted_payload!,config.encryptionKey,id);}catch{return finish("failed","payload_unavailable");}
-    const lane=row.kind==="reminder"?"reminders":"codes",day="day:"+time.slice(0,10),month="month:"+time.slice(0,7);
+    const lane=["reminder","publication"].includes(row.kind)?"reminders":"codes",day="day:"+time.slice(0,10),month="month:"+time.slice(0,7);
     // All outbound attempts share the D1 lease. Reserve BOTH calendar buckets before network I/O.
     for(const [bucket,limit]of [[day,limits[lane].day],[month,limits[lane].month]] as const){
       const used=await db.prepare("SELECT count(*) AS n FROM email_budget_reservations WHERE bucket=? AND lane=?").bind(bucket,lane).first<number>("n");

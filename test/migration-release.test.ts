@@ -22,7 +22,7 @@ test('checksum mirror joins the migration transaction; a failing journal insert 
  const before=await applicationSnapshot(db),text=await readFile(files[7]!.path,'utf8');const statements=text.split(/^-- statement-break\s*$/m).map(s=>s.trim()).filter(Boolean).map(s=>db.prepare(s));
  await assert.rejects(()=>db.batch([...statements,db.prepare('INSERT INTO discovery_wrangler_migrations(name) VALUES(?)').bind(migration8)]));assert.deepEqual(await applicationSnapshot(db),before);
  await db.prepare('DROP TRIGGER fixture_fail').run();await db.batch([...statements,db.prepare('INSERT INTO discovery_wrangler_migrations(name) VALUES(?)').bind(migration8)]);
- assert.equal((await inspectRelease(db,files)).state,'after');assert.deepEqual(await migrate(db),['0009_external_discovery.sql'],'0008 remains applied; only the new local intake migration runs');
+ assert.equal((await inspectRelease(db,files)).state,'after');assert.deepEqual(await migrate(db),['0009_external_discovery.sql','0010_publication_automation.sql'],'0008 remains applied; only the new local intake migration runs');
  const after=await applicationSnapshot(db,before);for(const [name,row]of Object.entries(before.tables))if(!['catalog_migrations','discovery_wrangler_migrations'].includes(name))assert.deepEqual(after.tables[name],row,name);
  assert.equal(after.foreignKeyViolations,0);
  const stable=await applicationSnapshot(db);

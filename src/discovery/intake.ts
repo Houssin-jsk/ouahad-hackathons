@@ -1,3 +1,4 @@
+import {verificationStatements} from '../automation/verification.ts';
 import {timingSafeEqual} from 'node:crypto';
 import type {Database} from '../local-d1.ts';
 import {evidenceStatement} from './evidence-write.ts';
@@ -34,6 +35,7 @@ export async function discoveryIntake(request:Request,db:Database,config:IntakeC
    db.prepare('INSERT INTO external_intake_receipts VALUES(?,?,?,?,?)').bind(id,bodyDigest,job,b.part,stamp),
   ];
   if(c){const {externalId,...fields}=c;statements.push(evidenceStatement(db,{source:b.source,externalId,feedUrl:b.retrieval.url,checkedAt:b.checkedAt,fields:{...fields,retrieval:b.retrieval}},null,child));}
+  if(c&&b.verification)statements.push(...verificationStatements(db,b.source,c.externalId,c.eventUrl,b.verification));
   statements.push(
    db.prepare(`UPDATE sync_source_runs SET outcome=?,error=?,finished_at=?,duration_ms=?,new_candidates=(SELECT count(*) FROM source_evidence WHERE first_seen_run=? AND edition_id IS NULL) WHERE id=? AND(SELECT count(*) FROM external_intake_receipts WHERE collection_id=?)=?`).bind(b.outcome,b.error??null,stamp,Math.max(0,now.getTime()-Date.parse(b.checkedAt)),child,child,job,b.parts),
    db.prepare(`INSERT INTO source_health(source,last_attempt_at,last_success_at,error,missing_reviewed_ids) SELECT ?,?,CASE WHEN ?='success' THEN ? ELSE NULL END,?,'[]' WHERE(SELECT count(*) FROM external_intake_receipts WHERE collection_id=?)=? ON CONFLICT(source) DO UPDATE SET last_attempt_at=excluded.last_attempt_at,last_success_at=COALESCE(excluded.last_success_at,source_health.last_success_at),error=excluded.error WHERE excluded.last_attempt_at>=source_health.last_attempt_at`).bind(b.source,b.checkedAt,b.outcome,b.checkedAt,b.error??null,job,b.parts),

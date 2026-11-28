@@ -1,11 +1,19 @@
 import { z } from "zod";
 export type EmailEnvironment={
+  OWNER_PUBLICATION_EMAIL_ENABLED?:string; OWNER_PUBLICATION_TEST_ENABLED?:string; DISCOVERY_OWNER_USER_IDS?:string;
   EMAIL_DELIVERY_MODE?:string; EMAIL_PUBLIC_ENABLED?:string; EMAIL_MAILBOX_TEST_VERIFIED?:string;
   EMAIL_FROM?:string; RESEND_API_KEY?:string; EMAIL_ENCRYPTION_KEY?:string; EMAIL_OWNER_ADDRESSES?:string; EMAIL_SMOKE_ALLOWED?:string;
   EMAIL_ADDRESS_MODE?:string; EMAIL_REMINDER_MODE?:string; EMAIL_OWNER_USER_IDS?:string;
 };
+// Owner notices are independent of public login/reminder rollout. Both the Desk
+// allowlist and the existing email owner allowlist must identify the same user.
+export function publicationEmailConfig(env:EmailEnvironment):ResendConfig|null{
+ const base=resendConfig(env),users=(env.EMAIL_OWNER_USER_IDS??'').split(',').map(v=>v.trim()).filter(Boolean),owners=(env.DISCOVERY_OWNER_USER_IDS??'').split(',').map(v=>v.trim());
+ if(!base||base.ownerAddresses.length!==1||users.length!==1||!/^usr_[\w-]+$/.test(users[0]!)||!owners.includes(users[0]!))return null;
+ return {...base,ownerOnly:true,googleOnly:true,ownerUserIds:users,ownerPublicationEnabled:true,allowedKinds:['publication']};
+}
 export type ResendConfig={mode:"resend";apiKey:string;encryptionKey:string;from:string;publicEnabled:boolean;ownerAddresses:string[];ownerOnly?:boolean;
-  ownerUserIds?:string[];googleOnly?:boolean;allowedKinds?:("signin"|"reminder-address"|"reminder")[]};
+  ownerUserIds?:string[];googleOnly?:boolean;ownerPublicationEnabled?:boolean;allowedKinds?:("signin"|"reminder-address"|"reminder"|"publication")[]};
 export function resendConfig(env:EmailEnvironment):ResendConfig|null{
   if(env.EMAIL_DELIVERY_MODE!=="resend")return null;
   try{

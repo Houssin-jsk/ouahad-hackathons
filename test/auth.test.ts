@@ -184,7 +184,7 @@ test("migration retains Phase 5 demo ownership and history without claiming them
   await d1.db.prepare(`INSERT INTO private_stage_progress (entry_id,user_id,stage_key,facts,application,decision,intent,attended,result)
     VALUES ('legacy','dev-aya','main',?,'submitted','accepted','declined',1,'advanced')`)
     .bind(JSON.stringify({key:"main",name:"Historic stage",eventStart:null,eventEnd:null,timeZone:null,format:"unknown",entry:"direct",requiresStage:null,fixedAttendance:false})).run();
-  assert.deepEqual(await migrate(d1.db),["0004_provider_auth.sql","0005_local_email_codes.sql", "0006_stage_reminders.sql", "0007_transactional_email.sql", "0008_discovery_desk.sql", "0009_external_discovery.sql"]);
+  assert.deepEqual(await migrate(d1.db),["0004_provider_auth.sql","0005_local_email_codes.sql", "0006_stage_reminders.sql", "0007_transactional_email.sql", "0008_discovery_desk.sql", "0009_external_discovery.sql", "0010_publication_automation.sql"]);
   assert.equal((await privateEntries(d1.db,"dev-aya"))[0]!.id,"legacy");
   const history=(await privateEntries(d1.db,"dev-aya"))[0]!.stages[0]!;
   assert.deepEqual([history.application,history.decision,history.intent,history.attended,history.result],["submitted","accepted","declined",1,"advanced"]);
