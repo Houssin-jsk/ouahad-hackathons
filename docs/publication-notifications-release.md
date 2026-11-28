@@ -2,6 +2,8 @@
 
 28 November 2026. Release target: existing `ouahad-hackathons` Worker, account `d3403626f6382d917bac34c5281ce279`, D1 `eee8ef16-7e86-474a-bc4f-c6a9c95c8989`. No new service, source, AI call, coordinator or schedule.
 
+**Owner-authorized activation, 28 November:** the owner confirmed receipt of the production `[TEST]` message in Gmail on iPhone, with correct rendering, and explicitly approved real manual-publication notifications. Enable only the deployment notification flag and the audited database notification opt-in. Retain global/per-source automatic publication off, emergency stop on, AI off and both existing schedules. Reuse the existing secrets and verified delivery address. Do not send another test or create an event for activation. The staged infrastructure-only deployment described below is historical; activation is separate from automatic publication.
+
 ## Activation boundaries
 
 The first deployment ships infrastructure only: `AUTO_PUBLICATION_ENABLED=false`, `AI_EXTRACTION_ENABLED=false`, `OWNER_PUBLICATION_EMAIL_ENABLED=false`. Migration 0010 seeds global publication off, emergency stop on, notification opt-in off, and no source permissions. A successful manual publication atomically creates one durable intent per edition. Existing publications are not backfilled. Source approval/drafting alone creates no publication notice.

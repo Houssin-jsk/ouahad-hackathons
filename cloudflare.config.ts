@@ -26,7 +26,7 @@ export default defineConfig({
       DISCOVERY_INTAKE_SECRET: bindings.secret(),
       // Publication infrastructure only. Automatic publication and AI stay off.
       AUTO_PUBLICATION_ENABLED: bindings.text("false"),
-      OWNER_PUBLICATION_EMAIL_ENABLED: bindings.text("false"),
+      OWNER_PUBLICATION_EMAIL_ENABLED: bindings.text("true"),
       // A signed-in allowlisted owner must explicitly authorize a single test.
       OWNER_PUBLICATION_TEST_ENABLED: bindings.text("true"),
       AI_EXTRACTION_ENABLED: bindings.text("false"),
