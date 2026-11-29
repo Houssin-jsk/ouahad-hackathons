@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "provenance": "Public collector run 46034666254; official URLs documented in docs/first-real-candidate.md and docs/phase2-3-verification.md in the local implementation. No owner API or D1 export.",
+  "candidates": [
+    {
+      "id": "uca-water4future",
+      "source": "uca-rss",
+      "title": "3ᵉ édition nationale du Hackathon Water4Future : les inscriptions sont ouvertes",
+      "eventUrl": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/",
+      "category": "morocco"
+    },
+    {
+      "id": "github-gameoff-2026",
+      "source": "github-gaming-rss",
+      "title": "Game Off 2026: The theme is SHIFT",
+      "eventUrl": "https://github.blog/open-source/gaming/game-off-2026-the-theme-is-shift/",
+      "category": "international-online"
+    },
+    {
+      "id": "github-gameoff-2025",
+      "source": "github-gaming-rss",
+      "title": "GitHub Game Off 2025 theme announcement",
+      "eventUrl": "https://github.blog/open-source/gaming/github-game-off-2025-theme-announcement/",
+      "category": "international-online"
+    },
+    {
+      "id": "hcp-data-territoires",
+      "source": "hcp-tanger",
+      "title": "Datathon Data-Territoires 2026",
+      "eventUrl": "https://www.hcp.ma/region-tanger/Datathon-Data-Territoires-2026_a804.html",
+      "category": "morocco"
+    },
+    {
+      "id": "github-gameoff-2026",
+      "source": "github-gaming-rss",
+      "title": "Game Off 2026: The theme is SHIFT",
+      "eventUrl": "https://github.blog/open-source/gaming/game-off-2026-the-theme-is-shift/",
+      "category": "international-online"
+    }
+  ],
+  "priorPublicReferences": [
+    {
+      "eventUrl": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/",
+      "provenance": "Actual recorded Phase 1 Water4Future reference: test/fixtures/uca-rss.xml and data/source-reviews.json. Reference-only duplicate signal, not a production catalog assertion."
+    }
+  ]
+}
