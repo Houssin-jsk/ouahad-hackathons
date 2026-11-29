@@ -1,0 +1,678 @@
+{
+  "github": {
+    "id": 46207106805,
+    "url": "https://github.com/Houssin-jsk/ouahad-hackathons/actions/runs/46207106805",
+    "sha": "26ebb307c09b1cf233a3c796869a3eeb27450097",
+    "event": "workflow_dispatch",
+    "branch": "codex/verification-hosted-evaluation",
+    "status": "completed",
+    "conclusion": "success",
+    "attempt": 1,
+    "createdAt": "2026-11-29T00:35:23Z",
+    "updatedAt": "2026-11-29T00:35:49Z",
+    "actor": "Houssin-jsk",
+    "jobs": [
+      {
+        "id": 141172222050,
+        "name": "evaluate",
+        "startedAt": "2026-11-29T00:35:27Z",
+        "completedAt": "2026-11-29T00:35:48Z",
+        "conclusion": "success",
+        "runnerName": "GitHub Actions 1000000095",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:27Z",
+            "completedAt": "2026-11-29T00:35:28Z"
+          },
+          {
+            "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:28Z",
+            "completedAt": "2026-11-29T00:35:29Z"
+          },
+          {
+            "name": "Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:29Z",
+            "completedAt": "2026-11-29T00:35:33Z"
+          },
+          {
+            "name": "Reproducible runtime dependencies only",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:33Z",
+            "completedAt": "2026-11-29T00:35:34Z"
+          },
+          {
+            "name": "Standalone safety and idempotency tests",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:34Z",
+            "completedAt": "2026-11-29T00:35:34Z"
+          },
+          {
+            "name": "Evaluate fixed public fixtures without credentials or submission",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:34Z",
+            "completedAt": "2026-11-29T00:35:45Z"
+          },
+          {
+            "name": "Preserve structured public facts and DNS decisions only",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:45Z",
+            "completedAt": "2026-11-29T00:35:45Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:45Z",
+            "completedAt": "2026-11-29T00:35:46Z"
+          },
+          {
+            "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:46Z",
+            "completedAt": "2026-11-29T00:35:46Z"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success",
+            "startedAt": "2026-11-29T00:35:46Z",
+            "completedAt": "2026-11-29T00:35:46Z"
+          }
+        ]
+      }
+    ]
+  },
+  "artifact": {
+    "id": 15287644250,
+    "zipSha256": "758d77d6fc024a4f459a62dc0ec7dbd4ff8710e4232ae19bdbd18f3f10ac2b77",
+    "reportSha256": "203164ec5bf37f01e92ea636fc576f50226bfd91b06edaa159c6d480cfd98317"
+  },
+  "report": {
+    "version": 1,
+    "mode": "public-fixture-evaluation-only",
+    "evaluatedAt": "2026-11-29T00:35:45.054Z",
+    "fixtureDigest": "daf424fcc7a69296177aaf45eadc0bb76545bba90ef9a0f3f8763ec3dbe9c04b",
+    "fixtureProvenance": "Public collector run 46034666254; official URLs documented in docs/first-real-candidate.md and docs/phase2-3-verification.md in the local implementation. No owner API or D1 export.",
+    "inputRecords": 5,
+    "distinctCandidates": 4,
+    "duplicateInputsRemoved": 1,
+    "completed": 4,
+    "replayed": 0,
+    "partial": false,
+    "primaryRetrievals": {
+      "successful": 4,
+      "failed": 0
+    },
+    "documentsRetrieved": 4,
+    "citedClaims": 9,
+    "factsVerified": 0,
+    "requestAttempts": 7,
+    "responseBytes": 476614,
+    "wallMs": 9983,
+    "nodeProcessCpuMs": 80.185,
+    "peakResidentKiB": 124416,
+    "dns": [
+      {
+        "host": "cim.uca.ma",
+        "decision": "allowed",
+        "publicAddresses": [
+          "196.200.176.31"
+        ],
+        "blockedCount": 0
+      },
+      {
+        "host": "github.blog",
+        "decision": "allowed",
+        "publicAddresses": [
+          "192.0.66.2"
+        ],
+        "blockedCount": 0
+      },
+      {
+        "host": "www.hcp.ma",
+        "decision": "allowed",
+        "publicAddresses": [
+          "130.117.9.115",
+          "130.117.9.112",
+          "154.56.81.112"
+        ],
+        "blockedCount": 0
+      }
+    ],
+    "results": [
+      {
+        "fixtureId": "uca-water4future",
+        "source": "uca-rss",
+        "title": "3ᵉ édition nationale du Hackathon Water4Future : les inscriptions sont ouvertes",
+        "url": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/",
+        "stop": "closed_or_historical",
+        "failure": null,
+        "summary": {
+          "policyVersion": 2,
+          "outcome": "needs-review",
+          "facts": {
+            "title": "3ᵉ édition nationale du Hackathon Water4Future : les inscriptions sont ouvertes",
+            "eventStart": "2026-11-23",
+            "eventEnd": "2026-11-24",
+            "registrationStatus": "open",
+            "participation": {
+              "audience": "Étudiants des universités marocaines inscrits en Master, Cycle d’ingénieur ou 1ʳᵉ année de Doctorat",
+              "conditions": [],
+              "unknownMaterial": [
+                "fees_unverified"
+              ],
+              "conflicts": [],
+              "fees": [],
+              "feeCoverage": "unknown"
+            }
+          },
+          "citations": {
+            "title": {
+              "url": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/",
+              "quote": "HTML h1: 3ᵉ édition nationale du Hackathon Water4Future : les inscriptions sont ouvertes"
+            },
+            "eventStart": {
+              "url": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/",
+              "quote": "Dates : 23 et 24 novembre 2026"
+            },
+            "eventEnd": {
+              "url": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/",
+              "quote": "Dates : 23 et 24 novembre 2026"
+            },
+            "registrationStatus": {
+              "url": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/",
+              "quote": "annonce l’ouverture des inscriptions"
+            }
+          },
+          "confirmed": [
+            "title",
+            "eventStart",
+            "eventEnd",
+            "registrationStatus"
+          ],
+          "missing": [
+            "organizer",
+            "format",
+            "registrationDeadline",
+            "applicationUrl"
+          ],
+          "reasons": [
+            "missing_organizer",
+            "missing_format",
+            "missing_registrationDeadline",
+            "missing_applicationUrl",
+            "event_finished",
+            "mandatory_fees_unverified",
+            "morocco_location_unverified",
+            "registration_link_not_retrieved",
+            "unresolved_duplicate",
+            "unapproved_official_evidence_link"
+          ],
+          "conflicts": [],
+          "duplicate": true,
+          "registration": "unverified",
+          "precision": {
+            "application": "unknown"
+          },
+          "publication": {
+            "allowed": false,
+            "blockers": [
+              "automatic_publication_disabled",
+              "owner_approval_required",
+              "runner_evidence_not_publication_attested"
+            ]
+          },
+          "documents": [
+            {
+              "url": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/",
+              "retrievedAt": "2026-11-29T00:35:40.383Z",
+              "responseHash": "8c53933086bbaea801df8dafa8dc15f889bf3e56337cd7f6cdbce8693651e67b",
+              "responseBytes": 53707
+            }
+          ]
+        },
+        "metrics": {
+          "requests": 2,
+          "bytes": 53818,
+          "durationMs": 5328
+        },
+        "steps": [
+          {
+            "action": "fetch",
+            "url": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/"
+          },
+          {
+            "action": "inspect",
+            "url": "https://cim.uca.ma/2026/09/23/3%e1%b5%89-edition-nationale-du-hackathon-water4future-les-inscriptions-sont-ouvertes/",
+            "missing": [
+              "organizer",
+              "format",
+              "registrationDeadline",
+              "applicationUrl"
+            ],
+            "reasons": [
+              "missing_organizer",
+              "missing_format",
+              "missing_registrationDeadline",
+              "missing_applicationUrl",
+              "event_finished",
+              "mandatory_fees_unverified",
+              "morocco_location_unverified",
+              "registration_link_not_retrieved",
+              "unresolved_duplicate",
+              "unapproved_official_evidence_link"
+            ]
+          }
+        ],
+        "publication": false
+      },
+      {
+        "fixtureId": "github-gameoff-2026",
+        "source": "github-gaming-rss",
+        "title": "Game Off 2026: The theme is SHIFT",
+        "url": "https://github.blog/open-source/gaming/game-off-2026-the-theme-is-shift/",
+        "stop": "no_permitted_link",
+        "failure": null,
+        "summary": {
+          "policyVersion": 2,
+          "outcome": "needs-review",
+          "facts": {
+            "title": "Game Off 2026: The theme is SHIFT",
+            "applicationUrl": "https://itch.io/jam/game-off-2026",
+            "participation": {
+              "audience": null,
+              "conditions": [],
+              "unknownMaterial": [
+                "audience_unverified",
+                "fees_unverified"
+              ],
+              "conflicts": [],
+              "fees": [],
+              "feeCoverage": "unknown"
+            }
+          },
+          "citations": {
+            "title": {
+              "url": "https://github.blog/open-source/gaming/game-off-2026-the-theme-is-shift/",
+              "quote": "HTML h1: Game Off 2026: The theme is SHIFT"
+            },
+            "applicationUrl": {
+              "url": "https://github.blog/open-source/gaming/game-off-2026-the-theme-is-shift/",
+              "quote": "Official application anchor: Join the jam"
+            }
+          },
+          "confirmed": [
+            "title",
+            "applicationUrl"
+          ],
+          "missing": [
+            "organizer",
+            "eventStart",
+            "eventEnd",
+            "format",
+            "registrationStatus",
+            "registrationDeadline"
+          ],
+          "reasons": [
+            "missing_organizer",
+            "missing_eventStart",
+            "missing_eventEnd",
+            "missing_format",
+            "missing_registrationDeadline",
+            "missing_registrationStatus",
+            "registration_not_open",
+            "eligibility_audience_unverified",
+            "mandatory_fees_unverified",
+            "morocco_eligibility_unverified",
+            "registration_link_not_retrieved",
+            "registration_url_unverified",
+            "unapproved_official_evidence_link"
+          ],
+          "conflicts": [],
+          "duplicate": false,
+          "registration": "unverified",
+          "precision": {
+            "application": "unknown"
+          },
+          "publication": {
+            "allowed": false,
+            "blockers": [
+              "automatic_publication_disabled",
+              "owner_approval_required",
+              "runner_evidence_not_publication_attested"
+            ]
+          },
+          "documents": [
+            {
+              "url": "https://github.blog/open-source/gaming/game-off-2026-the-theme-is-shift/",
+              "retrievedAt": "2026-11-29T00:35:42.222Z",
+              "responseHash": "d6fb708942afbd96bee4e718c9ce20be347e91f3a36e73729f84e5832caac6da",
+              "responseBytes": 191559
+            }
+          ]
+        },
+        "metrics": {
+          "requests": 2,
+          "bytes": 191828,
+          "durationMs": 1829
+        },
+        "steps": [
+          {
+            "action": "fetch",
+            "url": "https://github.blog/open-source/gaming/game-off-2026-the-theme-is-shift/"
+          },
+          {
+            "action": "inspect",
+            "url": "https://github.blog/open-source/gaming/game-off-2026-the-theme-is-shift/",
+            "missing": [
+              "organizer",
+              "eventStart",
+              "eventEnd",
+              "format",
+              "registrationStatus",
+              "registrationDeadline"
+            ],
+            "reasons": [
+              "missing_organizer",
+              "missing_eventStart",
+              "missing_eventEnd",
+              "missing_format",
+              "missing_registrationDeadline",
+              "missing_registrationStatus",
+              "registration_not_open",
+              "eligibility_audience_unverified",
+              "mandatory_fees_unverified",
+              "morocco_eligibility_unverified",
+              "registration_link_not_retrieved",
+              "registration_url_unverified",
+              "unapproved_official_evidence_link"
+            ]
+          }
+        ],
+        "publication": false
+      },
+      {
+        "fixtureId": "github-gameoff-2025",
+        "source": "github-gaming-rss",
+        "title": "GitHub Game Off 2025 theme announcement",
+        "url": "https://github.blog/open-source/gaming/github-game-off-2025-theme-announcement/",
+        "stop": "no_permitted_link",
+        "failure": null,
+        "summary": {
+          "policyVersion": 2,
+          "outcome": "needs-review",
+          "facts": {
+            "title": "GitHub Game Off 2025 theme announcement",
+            "participation": {
+              "audience": null,
+              "conditions": [],
+              "unknownMaterial": [
+                "audience_unverified",
+                "fees_unverified"
+              ],
+              "conflicts": [],
+              "fees": [],
+              "feeCoverage": "unknown"
+            }
+          },
+          "citations": {
+            "title": {
+              "url": "https://github.blog/open-source/gaming/github-game-off-2025-theme-announcement/",
+              "quote": "HTML h1: GitHub Game Off 2025 theme announcement"
+            }
+          },
+          "confirmed": [
+            "title"
+          ],
+          "missing": [
+            "organizer",
+            "eventStart",
+            "eventEnd",
+            "format",
+            "registrationStatus",
+            "registrationDeadline",
+            "applicationUrl"
+          ],
+          "reasons": [
+            "missing_organizer",
+            "missing_eventStart",
+            "missing_eventEnd",
+            "missing_format",
+            "missing_registrationDeadline",
+            "missing_registrationStatus",
+            "missing_applicationUrl",
+            "registration_not_open",
+            "eligibility_audience_unverified",
+            "mandatory_fees_unverified",
+            "morocco_eligibility_unverified",
+            "registration_link_not_retrieved"
+          ],
+          "conflicts": [],
+          "duplicate": false,
+          "registration": "unverified",
+          "precision": {
+            "application": "unknown"
+          },
+          "publication": {
+            "allowed": false,
+            "blockers": [
+              "automatic_publication_disabled",
+              "owner_approval_required",
+              "runner_evidence_not_publication_attested"
+            ]
+          },
+          "documents": [
+            {
+              "url": "https://github.blog/open-source/gaming/github-game-off-2025-theme-announcement/",
+              "retrievedAt": "2026-11-29T00:35:43.167Z",
+              "responseHash": "2db7ce391c2b08975d3854fcaf0de94f45b14fb0f73fbc849d2481552b21d140",
+              "responseBytes": 188430
+            }
+          ]
+        },
+        "metrics": {
+          "requests": 1,
+          "bytes": 188430,
+          "durationMs": 944
+        },
+        "steps": [
+          {
+            "action": "fetch",
+            "url": "https://github.blog/open-source/gaming/github-game-off-2025-theme-announcement/"
+          },
+          {
+            "action": "inspect",
+            "url": "https://github.blog/open-source/gaming/github-game-off-2025-theme-announcement/",
+            "missing": [
+              "organizer",
+              "eventStart",
+              "eventEnd",
+              "format",
+              "registrationStatus",
+              "registrationDeadline",
+              "applicationUrl"
+            ],
+            "reasons": [
+              "missing_organizer",
+              "missing_eventStart",
+              "missing_eventEnd",
+              "missing_format",
+              "missing_registrationDeadline",
+              "missing_registrationStatus",
+              "missing_applicationUrl",
+              "registration_not_open",
+              "eligibility_audience_unverified",
+              "mandatory_fees_unverified",
+              "morocco_eligibility_unverified",
+              "registration_link_not_retrieved"
+            ]
+          }
+        ],
+        "publication": false
+      },
+      {
+        "fixtureId": "hcp-data-territoires",
+        "source": "hcp-tanger",
+        "title": "Datathon Data-Territoires 2026",
+        "url": "https://www.hcp.ma/region-tanger/Datathon-Data-Territoires-2026_a804.html",
+        "stop": "closed_or_historical",
+        "failure": null,
+        "summary": {
+          "policyVersion": 2,
+          "outcome": "needs-review",
+          "facts": {
+            "title": "Datathon Data-Territoires 2026",
+            "registrationDeadline": "2026-10-30",
+            "participation": {
+              "audience": null,
+              "conditions": [],
+              "unknownMaterial": [
+                "audience_unverified",
+                "fees_unverified"
+              ],
+              "conflicts": [],
+              "fees": [],
+              "feeCoverage": "unknown"
+            }
+          },
+          "citations": {
+            "title": {
+              "url": "https://www.hcp.ma/region-tanger/Datathon-Data-Territoires-2026_a804.html",
+              "quote": "HTML h1: Datathon Data-Territoires 2026"
+            },
+            "registrationDeadline": {
+              "url": "https://www.hcp.ma/region-tanger/Datathon-Data-Territoires-2026_a804.html",
+              "quote": "candidatures jusqu'au 30 octobre 2026"
+            }
+          },
+          "confirmed": [
+            "title",
+            "registrationDeadline"
+          ],
+          "missing": [
+            "organizer",
+            "eventStart",
+            "eventEnd",
+            "format",
+            "registrationStatus",
+            "applicationUrl"
+          ],
+          "reasons": [
+            "missing_organizer",
+            "missing_eventStart",
+            "missing_eventEnd",
+            "missing_format",
+            "missing_registrationStatus",
+            "missing_applicationUrl",
+            "registration_not_open",
+            "registration_expired",
+            "eligibility_audience_unverified",
+            "mandatory_fees_unverified",
+            "morocco_location_unverified",
+            "registration_link_not_retrieved"
+          ],
+          "conflicts": [],
+          "duplicate": false,
+          "registration": "closed",
+          "precision": {
+            "application": "date-only"
+          },
+          "publication": {
+            "allowed": false,
+            "blockers": [
+              "automatic_publication_disabled",
+              "owner_approval_required",
+              "runner_evidence_not_publication_attested"
+            ]
+          },
+          "documents": [
+            {
+              "url": "https://www.hcp.ma/region-tanger/Datathon-Data-Territoires-2026_a804.html",
+              "retrievedAt": "2026-11-29T00:35:45.051Z",
+              "responseHash": "0a03d67f6642af6fec89cf5b5c15a562fa621d5401792cfe8616ad2088f493d3",
+              "responseBytes": 41790
+            }
+          ]
+        },
+        "metrics": {
+          "requests": 2,
+          "bytes": 42538,
+          "durationMs": 1881
+        },
+        "steps": [
+          {
+            "action": "fetch",
+            "url": "https://www.hcp.ma/region-tanger/Datathon-Data-Territoires-2026_a804.html"
+          },
+          {
+            "action": "inspect",
+            "url": "https://www.hcp.ma/region-tanger/Datathon-Data-Territoires-2026_a804.html",
+            "missing": [
+              "organizer",
+              "eventStart",
+              "eventEnd",
+              "format",
+              "registrationStatus",
+              "applicationUrl"
+            ],
+            "reasons": [
+              "missing_organizer",
+              "missing_eventStart",
+              "missing_eventEnd",
+              "missing_format",
+              "missing_registrationStatus",
+              "missing_applicationUrl",
+              "registration_not_open",
+              "registration_expired",
+              "eligibility_audience_unverified",
+              "mandatory_fees_unverified",
+              "morocco_location_unverified",
+              "registration_link_not_retrieved"
+            ]
+          }
+        ],
+        "publication": false
+      }
+    ],
+    "boundaries": {
+      "productionApiCalls": 0,
+      "D1Access": false,
+      "publication": false,
+      "notifications": false,
+      "AI": false
+    },
+    "limits": {
+      "candidates": 4,
+      "documents": 3,
+      "bytes": 24576,
+      "documentBytes": 262144,
+      "requests": 6,
+      "runRequests": 24,
+      "origins": 1,
+      "redirects": 0,
+      "retries": 1,
+      "candidateMs": 45000,
+      "runMs": 180000,
+      "leaseMs": 600000,
+      "cooldownMs": 3600000,
+      "runsPerDay": 6,
+      "apiMinute": 40,
+      "apiDay": 240
+    },
+    "repeat": {
+      "requestAttempts": 0,
+      "identicalResults": true,
+      "reusedIdentities": 4
+    },
+    "runtime": {
+      "node": "v24.22.0",
+      "platform": "linux",
+      "architecture": "x64"
+    }
+  }
+}
