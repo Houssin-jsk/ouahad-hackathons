@@ -22,7 +22,8 @@
     "types:worker": "cf workers types --no-include-runtime",
     "test:production": "npm run build && node --test test/production/*.test.ts",
     "preview:built": "node src/production-preview.ts",
-    "discovery:collect": "node src/discovery-collector-cli.ts"
+    "discovery:collect": "node src/discovery-collector-cli.ts",
+    "discovery:verify": "node src/verification-cli.ts"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1",

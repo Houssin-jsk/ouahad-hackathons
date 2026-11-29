@@ -27,7 +27,7 @@ async function setup(t: TestContext) {
     await close();
     await rm(folder, { recursive: true, force: true });
   });
-  assert.deepEqual(await migrate(db), ["0001_catalog.sql", "0002_sync.sql", "0003_private.sql", "0004_provider_auth.sql", "0005_local_email_codes.sql", "0006_stage_reminders.sql", "0007_transactional_email.sql", "0008_discovery_desk.sql", "0009_external_discovery.sql", "0010_publication_automation.sql"]);
+  assert.deepEqual(await migrate(db), ["0001_catalog.sql", "0002_sync.sql", "0003_private.sql", "0004_provider_auth.sql", "0005_local_email_codes.sql", "0006_stage_reminders.sql", "0007_transactional_email.sql", "0008_discovery_desk.sql", "0009_external_discovery.sql", "0010_publication_automation.sql","0011_verification_runner.sql"]);
   assert.deepEqual(await migrate(db), []);
   return { db, folder, persistence };
 }
@@ -198,10 +198,14 @@ test("local D1 reads multi-stage entries, audiences and date-only closure withou
   assert.ok(record.pendingId);
   await decideRevision(db, "publish", id, record.pendingId, null, clock);
   const midnight = fromDateControls("2026-11-20", "00:00", "Africa/Casablanca", "")!;
-  const before = new Date(Date.parse(midnight) - 1);
+  const finalDay = fromDateControls("2026-11-19", "00:00", "Africa/Casablanca", "")!;
+  const before = new Date(Date.parse(finalDay) - 1);
   for (const audience of ["morocco", "international-online"] as const) {
     assert.deepEqual((await publicCatalog(db, "open", { now: before, audience })).map((row) => row.id), [id]);
   }
+  // Policy v2 cannot promise open registration during a date-only final day
+  // without a fresh application-page check. No end-of-day cutoff is invented.
+  assert.deepEqual(await publicCatalog(db, "open", { now: new Date(finalDay) }), []);
   const cutoff = new Date(midnight);
   assert.deepEqual(await publicCatalog(db, "open", { now: cutoff }), []);
   const [archived] = await publicCatalog(db, "archive", { now: cutoff });

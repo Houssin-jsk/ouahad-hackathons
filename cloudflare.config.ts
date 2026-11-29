@@ -24,6 +24,9 @@ export default defineConfig({
       // External evidence intake is opt-in, independent of owner/browser auth.
       DISCOVERY_INTAKE_ENABLED: bindings.text("true"),
       DISCOVERY_INTAKE_SECRET: bindings.secret(),
+      // Scoped manual verification only; no publication privileges or new schedule.
+      VERIFICATION_RUNNER_ENABLED: bindings.text("true"),
+      VERIFICATION_RUNNER_SECRET: bindings.secret(),
       // Publication infrastructure only. Automatic publication and AI stay off.
       AUTO_PUBLICATION_ENABLED: bindings.text("false"),
       OWNER_PUBLICATION_EMAIL_ENABLED: bindings.text("true"),

@@ -1,0 +1,9 @@
+import {readFile,writeFile} from 'node:fs/promises';
+try{
+ const r=JSON.parse(await readFile('.local/verification/report.json','utf8'));
+ let replay=null;try{const p=JSON.parse(await readFile('.local/verification/replay.json','utf8'));replay={sameRun:p.runId===r.runId,accepted:p.accepted,receiptsReplayed:p.results.filter((x:any)=>x.response?.replay).length,externalRequests:p.externalRequests,completed:p.completed};}catch{}
+ const report={runId:r.runId,mode:r.mode,assigned:r.assigned,completed:r.completed,accepted:r.accepted,partial:r.partial,externalRequests:r.externalRequests,externalBytes:r.externalBytes,durationMs:r.durationMs,outcomes:r.results.map((x:any)=>({outcome:(x.response?.summary??x.summary)?.outcome??'not-submitted',stop:x.stop,confirmedFacts:(x.response?.summary??x.summary)?.confirmed?.length??null,missingFacts:(x.response?.summary??x.summary)?.missing?.length??null,requests:x.metrics.requests,durationMs:x.metrics.durationMs})),replay,publication:false,AI:false};
+ await writeFile('.local/verification/aggregate.json',JSON.stringify(report,null,2));
+ if(process.argv.includes('--require-submitted-replay')&&(r.mode!=='verification-to-owner-review'||r.partial||r.assigned<1||r.assigned>4||r.completed!==r.assigned||r.accepted!==r.completed||!replay?.sameRun||replay.accepted!==r.accepted||replay.receiptsReplayed!==r.accepted||replay.externalRequests!==0||replay.completed!==r.completed))throw Error('Incomplete submitted verification or replay');
+ console.log(JSON.stringify({assigned:report.assigned,accepted:report.accepted,replay:report.replay,publication:false,AI:false}));
+}catch{console.log('Verification report incomplete or acceptance/replay check failed. No evidence, credentials or private data exported.');if(process.argv.includes('--require-submitted-replay'))process.exitCode=1;}

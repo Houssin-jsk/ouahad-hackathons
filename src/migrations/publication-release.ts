@@ -9,8 +9,8 @@ export const publicationMigration='0010_publication_automation.sql',publicationJ
 export const publicationJournalSql=`CREATE TABLE ${publicationJournal} (id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT UNIQUE,applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)`;
 export function publicationMirrorSql(checksum:string){if(!/^[a-f0-9]{64}$/.test(checksum))throw Error('Invalid checksum');return `CREATE TRIGGER ${publicationMirror} AFTER INSERT ON ${publicationJournal} BEGIN SELECT CASE WHEN NEW.name <> '${publicationMigration}' THEN RAISE(ABORT,'Only migration 0010 is approved for this transport') END; INSERT INTO catalog_migrations(name,checksum) VALUES(NEW.name,'${checksum}'); END`;}
 const normalized=(s:string)=>s.replace(/"([a-z_][a-z0-9_]*)"/gi,'$1').replace(/\s+/g,' ').trim().replace(/;$/,'');
-export async function publicationReleaseFiles(){
- const names=(await readdir('migrations')).filter(n=>/^\d+_.+\.sql$/.test(n)).sort(),base=await externalReleaseFiles({historicalPack:true});
+export async function publicationReleaseFiles({historicalPack=false}={}){
+ const base=await externalReleaseFiles({historicalPack:true}),names=(await readdir('migrations')).filter(n=>/^\d+_.+\.sql$/.test(n)&&(!historicalPack||[...base.map(f=>f.name),publicationMigration].includes(n))).sort();
  if(JSON.stringify(names)!==JSON.stringify([...base.map(f=>f.name),publicationMigration]))throw Error('Unexpected migration set');
  const path=resolve('migrations',publicationMigration),bytes=await readFile(path);return [...base,{name:publicationMigration,checksum:sha(bytes.toString('utf8').replace(/\r\n/g,'\n')),bytesHash:sha(bytes),path}];
 }

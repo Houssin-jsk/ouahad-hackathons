@@ -14,7 +14,7 @@ import {newSession} from '../src/private/session.ts';
 import {discoveryRoutes} from '../src/web/discovery-routes.ts';
 
 test('0010 validated mirror transaction preserves all prior rows, rolls back failure and refuses repeat/partial states',async t=>{
- const r=await fixtureDatabase();t.after(r.close);const db=r.db,files=await publicationReleaseFiles();
+ const r=await fixtureDatabase();t.after(r.close);const db=r.db,files=await publicationReleaseFiles({historicalPack:true});
  const sqls=async(i:number)=>(await readFile(files[i]!.path,'utf8')).split(/^-- statement-break\s*$/m).filter(s=>s.trim()).map(s=>db.prepare(s));
  await db.prepare(journalSql).run();await db.prepare(mirrorSql(files[7]!.checksum)).run();await db.batch([...await sqls(7),db.prepare('INSERT INTO discovery_wrangler_migrations(name) VALUES(?)').bind(files[7]!.name)]);
  await db.prepare(externalJournalSql).run();await db.prepare(externalMirrorSql(files[8]!.checksum)).run();await db.batch([...await sqls(8),db.prepare('INSERT INTO external_wrangler_migrations(name) VALUES(?)').bind(files[8]!.name)]);

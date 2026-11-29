@@ -1,3 +1,4 @@
+import {verificationPanel,verificationOverview} from './verification-view.ts';
 import type { Database } from '../local-d1.ts';
 import {automationPage} from './automation-page.ts';
 import {automationControl} from '../automation/policy.ts';
@@ -86,7 +87,8 @@ export async function discoveryRoutes(request:Request,db:Database,auth:AuthConfi
    if(!['awaiting','all','pending','deferred','duplicate','approved','rejected'].includes(state)||!Number.isSafeInteger(page)||page<1||page>100000)throw new DeskError('invalid');
    return send(200,inboxPage(await deskInbox(db,state,page),state,lang,session,config.replay));
   }
-  if(id){const candidate=await deskCandidate(db,id);if(!candidate)throw new DeskError('notFound',404);return send(200,candidatePage(candidate,lang,session,{replay:config.replay,changed:url.searchParams.get('changed')==='1'}));}
+  if(path==='/admin/discovery/verification'&&config.verification)return send(200,deskPage(lang==='ar'?'التحقق':lang==='fr'?'Vérification':'Verification',await verificationOverview(db,lang),lang,path,session,config.replay));
+  if(id){const candidate=await deskCandidate(db,id);if(!candidate)throw new DeskError('notFound',404);return send(200,candidatePage(candidate,lang,session,{replay:config.replay,changed:url.searchParams.get('changed')==='1',verification:config.verification?await verificationPanel(db,id,lang,candidate,now()):''}));}
   const run=/^\/admin\/discovery\/runs\/([^/]{1,512})$/.exec(path)?.[1];
   if(run){let report;try{report=await inspectSync(db,decodeURIComponent(run),now());}catch{throw new DeskError('notFound',404);}return send(200,runPage(report,lang,session,config.replay));}
   throw new DeskError('notFound',404);

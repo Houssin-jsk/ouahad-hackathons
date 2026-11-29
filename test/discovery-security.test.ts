@@ -118,7 +118,7 @@ test('0008 upgrades a populated legacy database atomically, preserves every lega
  for(const {name}of tables){const columns=(await db.prepare('PRAGMA table_info('+name+')').all<{name:string}>()).results.map(c=>'"'+c.name+'"').join(',');snapshots[name]={columns,rows:(await db.prepare('SELECT '+columns+' FROM '+name+' ORDER BY rowid').all()).results};}
  const failure:Database={prepare:db.prepare.bind(db),batch:statements=>db.batch([...statements,db.prepare("INSERT INTO discovery_guards VALUES ('migration-failure',0)")])};
  await assert.rejects(()=>migrate(failure));assert.equal((await db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name='discovery_evidence'").first())?.n,0,'failed DDL batch rolls back its schema and checksum');
- assert.deepEqual(await migrate(db),['0008_discovery_desk.sql','0009_external_discovery.sql','0010_publication_automation.sql']);assert.deepEqual(await migrate(db),[]);
+ assert.deepEqual(await migrate(db),['0008_discovery_desk.sql','0009_external_discovery.sql','0010_publication_automation.sql','0011_verification_runner.sql']);assert.deepEqual(await migrate(db),[]);
  for(const [table,{columns,rows}]of Object.entries(snapshots)){if(table==='catalog_migrations')continue;assert.deepEqual((await db.prepare('SELECT '+columns+' FROM '+table+' ORDER BY rowid').all()).results,rows,table+' rows preserved');}
  assert.equal((await db.prepare('SELECT count(*) AS n FROM discovery_evidence').first())?.n,(await db.prepare('SELECT count(*) AS n FROM source_evidence').first())?.n);
  assert.deepEqual((await db.prepare('PRAGMA foreign_key_check').all()).results,[]);

@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {randomBytes} from 'node:crypto';
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare-production';
+import {migrate} from '../../src/local-d1.ts';
+import {evidenceStatement} from '../../src/discovery/evidence-write.ts';
+import {signedHeaders,verificationBase} from '../../src/verification/contract.ts';
+import {verifyCandidate} from '../../src/verification/runner.ts';
+import {fixtureFetch,title,url} from '../helpers/verification.ts';
+test('built Worker verification credential can lease and submit evidence but cannot publish or access admin data',async t=>{
+ const origin='https://hackathons.ouahad.space',key=randomBytes(32).toString('hex'),now=new Date(),env={AUTH_MODE:'google',AUTH_ORIGIN:origin,GOOGLE_CLIENT_ID:'synthetic-client',GOOGLE_CLIENT_SECRET:'synthetic-secret',DISCOVERY_DESK_ENABLED:'true',DISCOVERY_OWNER_USER_IDS:'usr_owner',VERIFICATION_RUNNER_ENABLED:'true',VERIFICATION_RUNNER_SECRET:key,AUTO_PUBLICATION_ENABLED:'false',AI_EXTRACTION_ENABLED:'false',EMAIL_DELIVERY_MODE:'disabled'};
+ const runtime=new Miniflare(convertV4MiniflareOptions({name:'verification-release',host:'127.0.0.1',port:0,modules:true,scriptPath:resolve('.cloudflare/output/v1/workers/default/bundle/sync-worker.js'),compatibilityDate:'2026-11-17',d1Databases:{DB:'verification-release-test'},d1Persist:false,bindings:env}));t.after(()=>runtime.dispose());const db=await runtime.getD1Database('DB');await migrate(db);
+ await evidenceStatement(db,{source:'hcp-tanger',externalId:'built-verification',feedUrl:'https://www.hcp.ma/region-tanger/search/datathon/',checkedAt:now.toISOString(),fields:{title,eventUrl:url,category:'morocco',registrationStatus:'unknown',format:'unknown',moroccoEligibility:{status:'unknown'}}},null,null).run();
+ const send=(path:string,input:object,auth=true)=>{const body=JSON.stringify(input);return runtime.dispatchFetch(origin+path,{method:'POST',headers:auth?signedHeaders(key,path,body):{'Content-Type':'application/json'},body});};
+ assert.equal((await send(verificationBase+'/claim',{version:1,runId:'built',limit:1},false)).status,401);
+ const claim=await send(verificationBase+'/claim',{version:1,runId:'built',limit:1});assert.equal(claim.status,200);const a=((await claim.json()) as any).candidates[0],v=await verifyCandidate(a,{fetcher:fixtureFetch,clock:()=>new Date(),pause:async()=>{}}),payload={version:1,runId:'built',candidateId:a.id,fingerprint:a.fingerprint,documents:v.documents,stop:v.stop,metrics:v.metrics};
+ const submitted=await send(verificationBase+'/results',payload);assert.equal(submitted.status,200);assert.equal(((await submitted.json()) as any).summary.publication.allowed,false);assert.equal(((await(await send(verificationBase+'/results',payload)).json()) as any).replay,true);
+ assert.equal((await send('/admin/discovery/automation',{action:'publish',candidate:a.id})).status,401);
+ for(const table of ['editions','automation_publications','publication_notifications','email_deliveries'])assert.equal(await db.prepare(`SELECT count(*) AS n FROM ${table}`).first('n'),0);
+ assert.equal((await runtime.dispatchFetch(origin+'/')).status,200);assert.equal(await db.prepare('SELECT enabled FROM automation_control').first('enabled'),0);assert.equal(await db.prepare('SELECT emergency_stop FROM automation_control').first('emergency_stop'),1);
+});
