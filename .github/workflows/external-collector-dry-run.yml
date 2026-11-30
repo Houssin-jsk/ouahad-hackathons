@@ -1,0 +1,139 @@
+name: External collector (manual review intake)
+on:
+  workflow_dispatch:
+    inputs:
+      verify:
+        description: Run the scoped verification runner instead of collection (owner review only)
+        type: boolean
+        default: false
+      limit:
+        description: Maximum verification candidates
+        type: choice
+        options: ['1', '2', '3', '4']
+        default: '2'
+      submit:
+        description: Submit one bounded HCP source collection to owner review (protected environment)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: external-discovery-collector
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.verify && !inputs.submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Reproducible runtime dependencies, no lifecycle scripts
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Collector unit tests
+        run: node --test test/collector-standalone.test.ts
+      - name: Collect permitted public sources
+        run: node src/discovery-collector-cli.ts collect --output .local/discovery-external/bundle.json
+      - name: Validate and report collection quality
+        run: node scripts/report-collection.ts
+      - name: Preserve sanitized public-source report only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-discovery-report
+          path: .local/discovery-external/public-report.json
+          retention-days: 1
+          if-no-files-found: ignore
+  submit:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.verify && inputs.submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: discovery-intake
+    steps:
+      - name: Require the owner-approved immutable revision
+        env:
+          APPROVED_SHA: ${{ vars.APPROVED_COLLECTOR_SHA }}
+        run: test -n "$APPROVED_SHA" && test "$GITHUB_SHA" = "$APPROVED_SHA"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - run: node --test test/collector-standalone.test.ts
+      - name: Collect one approved public source without credentials
+        run: node src/discovery-collector-cli.ts collect --sources hcp-tanger --output .local/discovery-external/bundle.json
+      - name: Validate the complete bounded collection before submission
+        run: node scripts/report-collection.ts
+      - name: Submit once, then verify exact-payload replay
+        env:
+          DISCOVERY_INTAKE_URL: https://hackathons.ouahad.space/api/discovery/intake
+          DISCOVERY_INTAKE_SECRET: ${{ secrets.DISCOVERY_INTAKE_SECRET }}
+        run: |
+          node src/discovery-collector-cli.ts send --file .local/discovery-external/bundle.json
+          node src/discovery-collector-cli.ts send --file .local/discovery-external/bundle.json
+      - name: Preserve only the sanitized public report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-discovery-report
+          path: .local/discovery-external/public-report.json
+          retention-days: 1
+          if-no-files-found: ignore
+  verify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && inputs.verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: discovery-verification
+    steps:
+      - name: Require the owner-approved immutable verifier revision
+        env:
+          APPROVED_SHA: ${{ vars.APPROVED_VERIFICATION_SHA }}
+        run: test -n "$APPROVED_SHA" && test "$GITHUB_SHA" = "$APPROVED_SHA"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Verify bounded pending candidates, submit only with explicit opt-in, replay the same immutable receipts
+        env:
+          VERIFICATION_RUNNER_ORIGIN: ${{ vars.VERIFICATION_RUNNER_ORIGIN }}
+          VERIFICATION_RUNNER_SECRET: ${{ secrets.VERIFICATION_RUNNER_SECRET }}
+          VERIFICATION_CANDIDATE_IDS: ${{ vars.VERIFICATION_CANDIDATE_IDS }}
+          CANDIDATE_LIMIT: ${{ inputs.limit }}
+          SUBMIT_RESULTS: ${{ inputs.submit }}
+        shell: bash
+        run: |
+          args=(--run-id "ghv_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}" --limit "$CANDIDATE_LIMIT" --checkpoint .local/verification/checkpoint.json)
+          if [ -n "$VERIFICATION_CANDIDATE_IDS" ]; then args+=(--candidates "$VERIFICATION_CANDIDATE_IDS"); fi
+          if [ "$SUBMIT_RESULTS" = true ]; then args+=(--submit); fi
+          node src/verification-cli.ts "${args[@]}" --output .local/verification/report.json
+          if [ "$SUBMIT_RESULTS" = true ]; then
+            node src/verification-cli.ts "${args[@]}" --output .local/verification/replay.json
+          fi
+      - name: Preserve aggregate outcomes only, never candidates, evidence or checkpoints
+        if: always()
+        env:
+          SUBMIT_RESULTS: ${{ inputs.submit }}
+        run: |
+          if [ "$SUBMIT_RESULTS" = true ]; then
+            node scripts/report-verification.ts --require-submitted-replay
+          else
+            node scripts/report-verification.ts
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: verification-aggregate
+          path: .local/verification/aggregate.json
+          retention-days: 1
+          if-no-files-found: ignore

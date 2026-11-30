@@ -1,4 +1,5 @@
 import { deliveryText } from "../email/copy.ts";
+import { reminderHtml } from "../email/templates.ts";
 import { ownerDeliveries, type Delivery } from "../email/queue.ts";
 import { createHash } from "node:crypto";
 import type { Database } from "../local-d1.ts";
@@ -13,7 +14,7 @@ type Guard={settingsVersion:number;facts:string;intent:string;catalogId:string|n
 type Payload={title:string;stage:string;start:string|null;end:string|null;zone:string|null;recipient:string|null;language:ReminderLanguage};
 export type StageReminder={id:string;user_id:string;entry_id:string;stage_key:string;schedule_hash:string;generation:number;kind:"reminder"|"schedule-change";due_at:string|null;expires_at:string|null;state:"pending"|"cancelled"|"captured"|"waiting";reason:string|null;payload:string;guard:string;version:number;updated_at:string};
 export type ReminderMessage={id:string;reminder_id:string;generation:number;user_id:string;kind:"reminder"|"schedule-change";recipient:string;subject:string;body:string;language:ReminderLanguage;captured_at:string};
-export type ReminderContext={settings:EmailSettings;rows:StageReminder[];messages:ReminderMessage[];captureAvailable:boolean;liveAvailable?:boolean;deliveries?:Delivery[]};
+export type ReminderContext={ownerOnly?:boolean;settings:EmailSettings;rows:StageReminder[];messages:ReminderMessage[];captureAvailable:boolean;liveAvailable?:boolean;deliveries?:Delivery[]};
 
 export async function getEmailSettings(db:Database,user:string,now=new Date(),language:ReminderLanguage="en"){
   // Only this internal identity's verified email can seed an address. Never match Google names or email strings.
@@ -123,7 +124,9 @@ export function renderReminder(row:StageReminder,origin:string,live=false){
   return {subject:`${row.kind==="schedule-change"?t.changeSubject:t.subject}: ${isolate(p.stage)} — ${isolate(p.title)}`.replace(/[\r\n]+/g," "),
     body:[row.kind==="schedule-change"?(live?deliveryText[p.language].scheduleChange:t.changeCopy):t.acceptedCopy,`${t.opportunity}: ${isolate(p.title)}`,`${t.event}: ${isolate(p.stage)}`,`${t.eventDates}: ${isolate(dates)}`,
       p.start&&!p.start.includes("T")?t.startUnknown:"",p.start?.includes("T")?t.exactPolicy:t.datePolicy,
-      `${t.view}: ${isolate(url.href)}`,`${t.manage}: ${isolate(settings.href)}`,live?"":t.local].filter(Boolean).join("\n\n")};
+      `${t.view}: ${isolate(url.href)}`,`${t.manage}: ${isolate(settings.href)}`,live?"":t.local].filter(Boolean).join("\n\n"),
+    ...(live?{html:reminderHtml({language:p.language,title:p.title,stage:p.stage,start:p.start,end:p.end,
+      changed:row.kind==="schedule-change",notice:row.kind==="schedule-change"?deliveryText[p.language].scheduleChange:t.acceptedCopy,stageUrl:url.href,settingsUrl:settings.href})}:{})};
 }
 
 export async function runReminderJob(db:Database,{now=new Date(),capture=false,origin="http://127.0.0.1:4177",beforeCapture}: {

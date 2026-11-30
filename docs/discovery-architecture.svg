@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760" role="img" aria-labelledby="title desc">
+ <title id="title">Ouahad Hackathons Discovery Desk architecture</title>
+ <desc id="desc">Existing scheduled sources and a guarded local command feed the same sync runner and D1 evidence. An authenticated owner creates drafts and explicitly publishes exact revisions. Future AI components remain inactive and cannot bypass review.</desc>
+ <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3590DF"/></marker></defs>
+ <rect width="1100" height="760" fill="#F7F5EF"/>
+ <g font-family="Inter,Arial,sans-serif" fill="#10212B">
+  <text x="40" y="48" font-size="26" font-weight="700">Ouahad Hackathons · Discovery Desk</text>
+  <text x="40" y="78" font-size="15">Phase 1 · existing pipeline, explicit human publication · local implementation</text>
+  <g fill="none" stroke="#3590DF" stroke-width="2" marker-end="url(#arrow)">
+   <path d="M200 165V217H355V257"/><path d="M540 165V257"/><path d="M880 165V217H700V257"/>
+   <path d="M400 330V371"/><path d="M670 330V371"/><path d="M380 458V499"/><path d="M700 458V594H560"/>
+   <path d="M405 550V575"/><path d="M405 650V691"/><path d="M185 535H270"/>
+  </g>
+  <g fill="#FFFDF8" stroke="#10212B" stroke-opacity=".35">
+   <rect x="40" y="112" width="310" height="68" rx="7"/><rect x="385" y="112" width="310" height="68" rx="7"/><rect x="730" y="112" width="310" height="68" rx="7"/>
+   <rect x="270" y="257" width="520" height="73" rx="7"/><rect x="270" y="371" width="225" height="87" rx="7"/><rect x="550" y="371" width="285" height="87" rx="7"/>
+   <rect x="270" y="499" width="270" height="51" rx="7"/><rect x="40" y="499" width="145" height="72" rx="7"/>
+   <rect x="270" y="575" width="290" height="75" rx="7" stroke="#077F64" stroke-width="2"/><rect x="270" y="691" width="290" height="44" rx="7"/>
+  </g>
+  <g font-size="16" text-anchor="middle" font-weight="600">
+   <text x="195" y="140">Existing daily source Cron</text><text x="540" y="140">Configured official RSS / APIs</text><text x="885" y="140">Guarded local Run command</text>
+   <text x="530" y="286">Existing sync runner + adapters</text><text x="382" y="400">Versioned D1 evidence</text><text x="692" y="400">Normalized pending revisions</text>
+   <text x="405" y="530">Owner Discovery Desk</text><text x="112" y="525">Server session</text><text x="415" y="604" fill="#077F64">Exact-revision owner approval</text><text x="415" y="719">Public read-only catalog</text>
+  </g>
+  <g font-size="13" text-anchor="middle">
+   <text x="195" y="162">Schedule unchanged</text><text x="540" y="162">No new paid APIs or crawler</text><text x="885" y="162">15-minute allowance · stable request ID</text>
+   <text x="530" y="310">Per-source lease · bounded retries · independent failures</text><text x="382" y="423">Attribution · facts · source text</text><text x="382" y="444">Current observations + history</text>
+   <text x="692" y="423">Drafts and proposed changes only</text><text x="692" y="444">Approved version stays visible</text>
+   <text x="112" y="546">Internal owner ID</text><text x="112" y="563">Origin + CSRF</text><text x="415" y="630">Approved D1 snapshot · never auto-publish</text>
+  </g>
+  <g fill="none" stroke="#3590DF" stroke-dasharray="6 6" stroke-width="2" marker-end="url(#arrow)"><path d="M930 535V438H835"/></g>
+  <rect x="765" y="506" width="290" height="152" rx="7" fill="#FFFDF8" stroke="#3590DF" stroke-dasharray="6 6"/>
+  <text x="788" y="535" font-size="16" font-weight="700">Future AI · OFF</text><text x="788" y="563" font-size="14">Retrieval and evidence extraction</text><text x="788" y="586" font-size="14">Eligibility assessment</text><text x="788" y="609" font-size="14">AR / FR / EN draft generation</text><text x="788" y="638" font-size="13" fill="#077F64">Proposals only · human gate required</text>
+ </g>
+</svg>

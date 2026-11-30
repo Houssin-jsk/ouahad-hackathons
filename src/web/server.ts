@@ -4,9 +4,13 @@ import { Readable } from "node:stream";
 import type { Database } from "../local-d1.ts";
 import { authConfig, type AuthEnvironment } from "../private/auth-config.ts";
 import { catalogHandler, publicAssets } from "./catalog-handler.ts";
+import type { DiscoveryDeskConfig } from '../discovery/config.ts';
+import {intakeConfig,type IntakeEnvironment} from '../discovery/intake.ts';
+import {verificationConfig,type VerificationEnvironment} from '../verification/api.ts';
 
 export async function listenCatalog(db: Database, { port = 4173, now = () => new Date(), developmentAuth = false,
-  authEnvironment = {} as AuthEnvironment } = {}) {
+  authEnvironment = {} as AuthEnvironment&IntakeEnvironment&VerificationEnvironment, typographyCss = undefined as string | undefined,
+  discovery=undefined as DiscoveryDeskConfig|undefined } = {}) {
   await db.prepare("SELECT id FROM editions LIMIT 1").first();
   const development = process.env.NODE_ENV === "development";
   // A production process never turns this Phase 5 boolean into demo auth.
@@ -14,6 +18,8 @@ export async function listenCatalog(db: Database, { port = 4173, now = () => new
   if (env.AUTH_MODE !== "disabled") await db.prepare("SELECT id FROM private_entries LIMIT 1").first();
   const files = new Map(await Promise.all([...publicAssets].map(async ([path, type]) =>
     [path, { type, body: new Uint8Array(await readFile(new URL(`../../public${path}`, import.meta.url))) }] as const)));
+  // Local comparison only: identical routes/data with an alternate stylesheet; Worker uses the default asset.
+  if (typographyCss !== undefined) files.set("/typography.css", { type:"text/css; charset=utf-8", body:new TextEncoder().encode(typographyCss) });
   let origin = "";
   const server = createServer(async (incoming, outgoing) => {
     try {
@@ -28,7 +34,7 @@ export async function listenCatalog(db: Database, { port = 4173, now = () => new
         init.body = Readable.toWeb(incoming) as ReadableStream<Uint8Array>; init.duplex = "half";
       }
       const response = await catalogHandler(new Request(url, init), db, {
-        auth: authConfig(env, development, origin), now,
+        auth: authConfig(env, development, origin), now,discovery,intake:intakeConfig(env,development),verification:verificationConfig(env),
         asset: async (request) => {
           const file = files.get(new URL(request.url).pathname)!;
           return new Response(request.method === "HEAD" ? null : file.body, { headers: {

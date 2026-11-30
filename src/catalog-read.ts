@@ -1,3 +1,4 @@
+import {registrationCutoff} from './registration-cutoff.ts';
 import type { Database } from "./local-d1.ts";
 import { elapsed } from "./model.ts";
 import type { EventStage, Opportunity } from "./model.ts";
@@ -13,9 +14,10 @@ const maxReviewAgeMs = 30 * 24 * 60 * 60 * 1000;
 
 function currentStage(stage: EventStage, fresh: boolean, now: Date) {
   const { registrationStatus, ...facts } = stage;
+  const cutoff=registrationCutoff(stage.registrationDeadline,stage.timeZone,now,stage.registrationCheck,stage.applicationUrl);
   const status = elapsed(stage.eventEnd, stage.timeZone, now) ? "finished"
-    : elapsed(stage.registrationDeadline, stage.timeZone, now) || registrationStatus === "closed" ? "closed"
-      : registrationStatus === "open" && fresh ? "open" : "unknown";
+    : cutoff==="expired" || registrationStatus === "closed" || stage.registrationCheck?.status==="closed" ? "closed"
+      : registrationStatus === "open" && cutoff!=="uncertain" && fresh ? "open" : "unknown";
   return { ...facts, status } as const;
 }
 
@@ -66,7 +68,7 @@ export async function publicCatalog(
       || (view === "open" && !confirmedOpen)) return [];
     return [{
       id, competitionId, title: row.title, organizer: row.organizer ?? null,
-      topics: row.topics, category: row.category,
+      participation:row.participation,topics: row.topics, category: row.category, summaries: row.summaries ?? {},
       format: row.format, city: row.city, countryCode: row.countryCode, eventUrl: row.eventUrl,
       status, archived, confirmedOpen, stages: current,
       evidence: { organizer: row.review, sourceUrl: row.provenance.url, stale: !fresh },

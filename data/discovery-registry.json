@@ -1,0 +1,539 @@
+[
+  {
+    "id": "uca-rss",
+    "name": "Cité de l’Innovation — Université Cadi Ayyad",
+    "url": "https://cim.uca.ma/feed/",
+    "scope": "morocco",
+    "category": "university",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "baseline",
+    "linkPrefix": "/",
+    "maxBytes": 2097152,
+    "requestBudget": 3,
+    "reliability": "See runtime sync history; HTTP success is not useful yield",
+    "evidence": [
+      "https://cim.uca.ma/feed/"
+    ],
+    "access": "Existing public RSS/API adapter",
+    "value": "Baseline; evaluated separately",
+    "workerEnabled": true
+  },
+  {
+    "id": "hack-club",
+    "name": "Hack Club Events API",
+    "url": "https://hackclub.com/api/v1/events",
+    "scope": "international-online",
+    "category": "organizer",
+    "languages": [
+      "en"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "baseline",
+    "linkPrefix": "/",
+    "maxBytes": 2097152,
+    "requestBudget": 3,
+    "reliability": "See runtime sync history; HTTP success is not useful yield",
+    "evidence": [
+      "https://hackclub.com/api/v1/events"
+    ],
+    "access": "Existing public RSS/API adapter",
+    "value": "Baseline; evaluated separately",
+    "workerEnabled": true
+  },
+  {
+    "id": "github-gaming-rss",
+    "name": "GitHub Gaming",
+    "url": "https://github.blog/open-source/gaming/feed/",
+    "scope": "international-online",
+    "category": "organizer",
+    "languages": [
+      "en"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "baseline",
+    "linkPrefix": "/",
+    "maxBytes": 2097152,
+    "requestBudget": 3,
+    "reliability": "See runtime sync history; HTTP success is not useful yield",
+    "evidence": [
+      "https://github.blog/open-source/gaming/feed/"
+    ],
+    "access": "Existing public RSS/API adapter",
+    "value": "Baseline; evaluated separately",
+    "workerEnabled": false
+  },
+  {
+    "id": "fst-fes-rss",
+    "name": "FST Fès — Université Sidi Mohamed Ben Abdellah",
+    "url": "https://fst-usmba.ac.ma/feed/",
+    "scope": "morocco",
+    "category": "university",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "baseline",
+    "linkPrefix": "/",
+    "maxBytes": 2097152,
+    "requestBudget": 3,
+    "reliability": "See runtime sync history; HTTP success is not useful yield",
+    "evidence": [
+      "https://fst-usmba.ac.ma/feed/"
+    ],
+    "access": "Existing public RSS/API adapter",
+    "value": "Baseline; evaluated separately",
+    "workerEnabled": true
+  },
+  {
+    "id": "hcp-rss",
+    "name": "Haut-Commissariat au Plan",
+    "url": "https://www.hcp.ma/xml/syndication.rss",
+    "scope": "morocco",
+    "category": "public-institution",
+    "languages": [
+      "fr",
+      "ar"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "baseline",
+    "linkPrefix": "/",
+    "maxBytes": 2097152,
+    "requestBudget": 3,
+    "reliability": "See runtime sync history; HTTP success is not useful yield",
+    "evidence": [
+      "https://www.hcp.ma/xml/syndication.rss"
+    ],
+    "access": "Existing public RSS/API adapter",
+    "value": "Baseline; evaluated separately",
+    "workerEnabled": true
+  },
+  {
+    "id": "technopark-rss",
+    "name": "Technopark Maroc",
+    "url": "https://www.technopark.ma/feed/",
+    "scope": "morocco",
+    "category": "hub",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "baseline",
+    "linkPrefix": "/",
+    "maxBytes": 2097152,
+    "requestBudget": 3,
+    "reliability": "See runtime sync history; HTTP success is not useful yield",
+    "evidence": [
+      "https://www.technopark.ma/feed/"
+    ],
+    "access": "Existing public RSS/API adapter",
+    "value": "Baseline; evaluated separately",
+    "workerEnabled": true
+  },
+  {
+    "id": "emi-news",
+    "name": "EMI official news",
+    "url": "https://www.emi.ac.ma/",
+    "scope": "morocco",
+    "category": "engineering-school",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "html-index",
+    "linkPrefix": "/actualite/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://www.emi.ac.ma/actualite/hackaton-mondelez-international-inscriptions-ouvertes"
+    ],
+    "access": "Public HTML; robots checked at every run; no authentication, no recursive crawl",
+    "value": "Student industrial hackathon call; date/deadline absent",
+    "workerEnabled": true
+  },
+  {
+    "id": "add-news",
+    "name": "ADD — National Open Data portal",
+    "url": "https://data.gov.ma/fr/actualites",
+    "scope": "morocco",
+    "category": "public-institution",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "html-index",
+    "linkPrefix": "/fr/actualites/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://data.gov.ma/fr/actualites/lancement-de-la-3eme-edition-du-hackathon-open-data-21-22-decembre-2026-rabat"
+    ],
+    "access": "Public HTML; robots checked at every run; no authentication, no recursive crawl",
+    "value": "New calls plus historical editions; exclude closure/results posts",
+    "workerEnabled": true
+  },
+  {
+    "id": "hcp-tanger",
+    "name": "HCP Tanger regional datathon announcements",
+    "url": "https://www.hcp.ma/region-tanger/search/datathon/",
+    "scope": "morocco",
+    "category": "public-institution",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "html-index",
+    "linkPrefix": "/region-tanger/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://www.hcp.ma/region-tanger/Datathon-Data-Territoires-2026_a804.amp.html"
+    ],
+    "access": "Public HTML; robots checked at every run; no authentication, no recursive crawl",
+    "value": "Regional datathon missing from central feed; cross-source duplicate likely",
+    "workerEnabled": true
+  },
+  {
+    "id": "ethglobal-events",
+    "name": "ETHGlobal public event index",
+    "url": "https://ethglobal.com/events",
+    "scope": "international-online",
+    "category": "organizer",
+    "languages": [
+      "en"
+    ],
+    "state": "approved",
+    "enabled": true,
+    "adapter": "html-index",
+    "linkPrefix": "/events/",
+    "maxBytes": 2097152,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://ethglobal.com/events/agenticmarkets"
+    ],
+    "access": "Public HTML; robots checked at every run; no authentication, no recursive crawl",
+    "value": "Async/online candidates only; Morocco eligibility and sponsor terms need review; large HTML",
+    "workerEnabled": false
+  },
+  {
+    "id": "umi-proposed",
+    "name": "Université Moulay Ismaïl",
+    "url": "https://www.umi.ac.ma/",
+    "scope": "morocco",
+    "category": "university",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://www.umi.ac.ma/appel-a-candidatures-3%E1%B5%89-edition-nationale-du-hackathon-water4future/"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "Official Water4Future relay; repeated local timeout; not working automation",
+    "workerEnabled": false
+  },
+  {
+    "id": "ensias-proposed",
+    "name": "ENSIAS — UM5",
+    "url": "https://ensias.um5.ac.ma/",
+    "scope": "morocco",
+    "category": "engineering-school",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://ensias.um5.ac.ma/news/hackathon-national-ai-rural-health-morocco"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "Official health hackathon announcement; local TLS/fetch failure; manual verification only",
+    "workerEnabled": false
+  },
+  {
+    "id": "rnsport-proposed",
+    "name": "ENSA Agadir / CODE212 Ibn Zohr",
+    "url": "https://rnsport.uiz.ac.ma/",
+    "scope": "morocco",
+    "category": "engineering-school",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://rnsport.uiz.ac.ma/rnsport-hackathon/"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "Archived January 2026 hackathon; robots and page 403; do not bypass",
+    "workerEnabled": false
+  },
+  {
+    "id": "startgate-proposed",
+    "name": "UM6P StartGate",
+    "url": "https://dashboard.startgate.ma/challenges/agrichallenge-6me-edition",
+    "scope": "morocco",
+    "category": "incubator",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://dashboard.startgate.ma/challenges/agrichallenge-6me-edition"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "Real AgriChallenge; public page verification only, access/terms not audited for monitoring",
+    "workerEnabled": false
+  },
+  {
+    "id": "um6p-proposed",
+    "name": "UM6P",
+    "url": "https://www.um6p.ma/",
+    "scope": "morocco",
+    "category": "university",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://dashboard.startgate.ma/challenges/agrichallenge-6me-edition"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "Homepage retrieved but no useful event links; dedicated feed/index needed",
+    "workerEnabled": false
+  },
+  {
+    "id": "school-1337-proposed",
+    "name": "1337 Coding School",
+    "url": "https://www.1337.ma/",
+    "scope": "morocco",
+    "category": "community-club",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://www.1337.ma/en/professional-insertion/"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "Official school describes hackathons; homepage 403, malformed robots; no automation",
+    "workerEnabled": false
+  },
+  {
+    "id": "aui-club-proposed",
+    "name": "Deviteam — Al Akhawayn",
+    "url": "https://deviteam.aui.ma/",
+    "scope": "morocco",
+    "category": "community-club",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://deviteam.aui.ma/"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "Official university club advertises competitions; specific current event and access audit still missing",
+    "workerEnabled": false
+  },
+  {
+    "id": "aui-news-proposed",
+    "name": "Al Akhawayn University news",
+    "url": "https://aui.ma/news/rss.xml",
+    "scope": "morocco",
+    "category": "university",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://aui.ma/news/smart-trade-challenge-al-akhawayn-university-and-portnet-pave-the-way-for-ai-driven-innovation-in-global-trade?hs_amp=true"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "RSS reachable, zero hackathon titles in current window; known coverage is retrospective",
+    "workerEnabled": false
+  },
+  {
+    "id": "emsi-proposed",
+    "name": "EMSI",
+    "url": "https://emsi.ma/feed/",
+    "scope": "morocco",
+    "category": "engineering-school",
+    "languages": [
+      "fr",
+      "ar",
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://emsi.ma/hackathon-hack4good-une-victoire-porteuse-de-sens/"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "RSS reachable, zero matching titles; search yields winner recaps, not calls",
+    "workerEnabled": false
+  },
+  {
+    "id": "hf-proposed",
+    "name": "Hugging Face blog",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "scope": "international-online",
+    "category": "organizer",
+    "languages": [
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://huggingface.co/blog/amd/openroboticshackathon"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "One RSS hackathon match: 2025 Tokyo/Paris in-person event; not useful eligible online discovery",
+    "workerEnabled": false
+  },
+  {
+    "id": "starfield-proposed",
+    "name": "Starfield Labs (lablab redirect destination)",
+    "url": "https://starfieldlabs.ai/ai-hackathons",
+    "scope": "international-online",
+    "category": "organizer",
+    "languages": [
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://starfieldlabs.ai/hackathon-rules"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "Canonical page reachable, no events listed; event-specific restrictions override general rules; no API scraping",
+    "workerEnabled": false
+  },
+  {
+    "id": "nasa-proposed",
+    "name": "NASA Space Apps",
+    "url": "https://www.spaceappschallenge.org/",
+    "scope": "international-online",
+    "category": "public-institution",
+    "languages": [
+      "en"
+    ],
+    "state": "proposed",
+    "enabled": false,
+    "adapter": "manual",
+    "linkPrefix": "/",
+    "maxBytes": 524288,
+    "requestBudget": 4,
+    "reliability": "Research checked 2026-11-22; live runtime results override this assessment",
+    "evidence": [
+      "https://www.nasa.gov/wp-content/uploads/2025/03/nasa-md-space-grant-panel-2-28-2025-final-clean-5081.pdf"
+    ],
+    "access": "Disabled: requires further access/relevance review",
+    "value": "Global official program; local canonical fetch failed, NASA RSS too broad; dedicated permitted source needed",
+    "workerEnabled": false
+  }
+]

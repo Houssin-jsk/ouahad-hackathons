@@ -1,3 +1,4 @@
+import {participationSchema} from './participation.ts';
 import { z } from "zod";
 
 const label = z.string().trim().min(1);
@@ -39,6 +40,7 @@ const timingAndEntry = z.strictObject({
   rulesUrl: url.nullable(),
   registrationStatus: z.enum(["open", "closed", "unknown"]),
   registrationNote: label.nullable(),
+  registrationCheck: z.strictObject({url,checkedAt:instant,responseHash:z.string().regex(/^[a-f0-9]{64}$/),status:z.enum(['open','closed','unknown'])}).optional(),
   moroccoEligibility: eligibility,
 });
 const stageInput = timingAndEntry.partial().extend({
@@ -51,7 +53,14 @@ const stageInput = timingAndEntry.partial().extend({
   format: format.optional(),
   onlineFromMorocco: z.boolean().optional(),
 });
+// Summaries are editorial facts in the same proposed/approved snapshot, never a public side channel.
+const localizedSummary = z.strictObject({
+  text: label.max(600), sourceUrl: url,
+  method: z.enum(["manual", "generated-draft"]),
+});
 const details = timingAndEntry.extend({
+  participation: participationSchema.optional(),
+  summaries: z.strictObject({ en: localizedSummary.optional(), fr: localizedSummary.optional(), ar: localizedSummary.optional() }).optional(),
   organizer: label.optional(),
   topics: z.array(label),
   review: review.nullable(),
@@ -181,6 +190,7 @@ function stageWindow(row: z.output<typeof observation>, stage?: z.output<typeof 
     rulesUrl: stage?.rulesUrl === undefined ? row.rulesUrl : stage.rulesUrl,
     registrationStatus: stage ? stage.registrationStatus ?? "unknown" : row.registrationStatus,
     registrationNote: stage ? stage.registrationNote ?? null : row.registrationNote,
+    registrationCheck:stage?stage.registrationCheck:row.registrationCheck,
     moroccoEligibility: stage ? stage.moroccoEligibility ?? { status: "unknown" } : row.moroccoEligibility,
   };
 }
