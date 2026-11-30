@@ -10,6 +10,26 @@ type Statement = ReturnType<Database["prepare"]>;
 const statement = (db: Database, sql: string, ...values: DbValue[]) =>
   db.prepare(sql).bind(...values);
 
+export function officialKey(value: string) {
+  const url = new URL(value); url.hash = "";
+  url.hostname = url.hostname.replace(/^www\./, "");
+  return url.href.replace(/\/$/, "");
+}
+export const titleKey=(text:string)=>text.normalize('NFKC').toLowerCase().replace(/[^\p{Letter}\p{Number}]/gu,'');
+
+export async function editionMatchIndex(db: Database) {
+  const rows = (await db.prepare(`SELECT e.id, r.snapshot FROM editions e JOIN edition_revisions r
+    ON r.id = COALESCE(e.pending_revision_id, e.approved_revision_id)`).all<{ id: string; snapshot: string }>()).results;
+  const indexed=rows.map(row=>({id:row.id,facts:JSON.parse(row.snapshot) as Opportunity}));
+  return (title:string,url:string)=>indexed.flatMap(({id,facts})=>{
+    const sameLink=officialKey(facts.eventUrl)===officialKey(url);
+    return sameLink||titleKey(facts.title)===titleKey(title)?[{id,title:facts.title,reason:sameLink?'same-official-url':'same-title-needs-evidence'}]:[];
+  });
+}
+export async function possibleEditionMatches(db: Database, title: string, url: string) {
+  return (await editionMatchIndex(db))(title,url);
+}
+
 function evidence(db: Database, observation: SourceObservation, editionId: string | null, runId: string | null) {
   const { source, externalId, feedUrl, checkedAt, fields } = observation;
   return statement(db, `
@@ -23,7 +43,8 @@ function evidence(db: Database, observation: SourceObservation, editionId: strin
   `, source, externalId, editionId, feedUrl, checkedAt, JSON.stringify(fields), runId);
 }
 
-function proposal(db: Database, row: Opportunity, now: string, seedOnly: boolean, runId: string | null) {
+// Compose the same guarded proposal transaction for imports and explicit owner intake.
+export function proposal(db: Database, row: Opportunity, now: string, seedOnly: boolean, runId: string | null) {
   const { firstImportedAt, publication: _draft, ...snapshot } = row;
   const { checkedAt: _fetched, ...sourceIdentity } = snapshot.provenance;
   const digest = createHash("sha256")
@@ -87,9 +108,23 @@ export async function importIntoD1(
         INSERT INTO sync_guards (id, valid) VALUES (?, EXISTS (
           SELECT 1 FROM sync_leases WHERE source = ? AND run_id = ? AND expires_at > ?
         ))`, runId, monitor.source, runId, finishedAt));
+      const canonicalSeen = new Set<string>();
       for (const row of staged.values()) {
         const { source, externalId, checkedAt, url: feedUrl } = row.provenance;
         const rawKey = JSON.stringify([source, externalId]);
+        // A second feed/reference must not silently create a duplicate edition. Keep its evidence
+        // in the candidate queue for an owner to compare; never merge by title or guess a relationship.
+        const canonical = JSON.stringify([officialKey(row.eventUrl), row.title]);
+        const duplicate = canonicalSeen.has(canonical) || (await possibleEditionMatches(db, row.title, row.eventUrl))
+          .some((match) => match.id !== row.id && match.reason === "same-official-url" && match.title === row.title);
+        if (duplicate) {
+          statements.push(evidence(db, observed.get(rawKey) ?? {
+            source, externalId, checkedAt, feedUrl, fields: row,
+          }, null, runId));
+          observed.delete(rawKey);
+          continue;
+        }
+        canonicalSeen.add(canonical);
         revisionIndices.push(statements.length + 2);
         statements.push(...proposal(db, row, stamp, seedOnly, runId));
         statements.push(evidence(db, observed.get(rawKey) ?? {
@@ -151,10 +186,12 @@ export async function sourceQueue(db: Database, now = new Date()) {
     SELECT source, external_id AS externalId, source_url AS sourceUrl, checked_at AS checkedAt,
       json_extract(observation, '$.title') AS title, json_extract(observation, '$.eventUrl') AS eventUrl
     FROM source_evidence WHERE edition_id IS NULL ORDER BY source, external_id
-  `).all()).results;
+  `).all<{ source: string; externalId: string; sourceUrl: string; checkedAt: string; title: string; eventUrl: string }>()).results;
   const health = (await db.prepare("SELECT * FROM source_health ORDER BY source")
     .all<{ source: string; error: string | null; last_success_at: string | null; missing_reviewed_ids: string }>()).results;
-  return { candidates, health: health.map((row) => ({
+  return { candidates: await Promise.all(candidates.map(async (candidate) => ({ ...candidate,
+    possibleExistingEditions: await possibleEditionMatches(db, candidate.title, candidate.eventUrl),
+  }))), health: health.map((row) => ({
     ...row, missing_reviewed_ids: JSON.parse(row.missing_reviewed_ids) as string[],
     stale: !row.last_success_at || now.getTime() - Date.parse(row.last_success_at) > 48 * 60 * 60 * 1000,
   })) };
@@ -196,23 +233,27 @@ export async function inspectEdition(db: Database, id: string) {
 export async function decideRevision(
   db: Database, action: "publish" | "reject", editionId: string, revisionId: string,
   note: string | null = null, now = new Date(),
+  audit: { actorUserId?: string; before?: Statement[]; after?: Statement[] } = {},
 ) {
   const stamp = now.toISOString();
   const outcome = action === "publish" ? "approved" : "rejected";
-  const [decided] = await db.batch([
+  const results = await db.batch([
+    ...(audit.before ?? []),
     statement(db, `UPDATE edition_revisions SET review_state = ?, decided_at = ?, decision_note = ?
       WHERE edition_id = ? AND id = ? AND review_state = 'pending'
         AND EXISTS (SELECT 1 FROM editions WHERE id = ? AND pending_revision_id = ?)`,
     outcome, stamp, note, editionId, revisionId, editionId, revisionId),
-    statement(db, `INSERT INTO owner_actions (edition_id, revision_id, action, occurred_at, note)
-      SELECT ?, ?, ?, ?, ? WHERE changes() = 1`, editionId, revisionId, action, stamp, note),
+    statement(db, `INSERT INTO owner_actions (edition_id, revision_id, action, occurred_at, note, actor_user_id)
+      SELECT ?, ?, ?, ?, ?, ? WHERE changes() = 1`, editionId, revisionId, action, stamp, note, audit.actorUserId ?? null),
     statement(db, `UPDATE editions SET pending_revision_id = NULL,
       publication_state = CASE WHEN ? = 'publish' THEN 'published'
         WHEN publication_state = 'draft' THEN 'rejected' ELSE publication_state END,
       approved_revision_id = CASE WHEN ? = 'publish' THEN ? ELSE approved_revision_id END
       WHERE id = ? AND pending_revision_id = ? AND changes() = 1`,
     action, action, revisionId, editionId, revisionId),
+    ...(audit.after ?? []),
   ]);
+  const decided = results[audit.before?.length ?? 0];
   if (decided?.meta.changes !== 1) {
     throw new Error("No matching pending revision. Inspect the edition again before deciding.");
   }

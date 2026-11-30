@@ -1,4 +1,4 @@
-# Ouahad Hackathons — local catalog
+# Ouahad Hackathons
 
 > **Project overview:** A Morocco-focused hackathon and datathon catalog with source-aware imports, explicit review before publishing, eligibility notes, search/filter state, and a personal opportunities agenda. Built with TypeScript and Cloudflare D1/Miniflare workflows. The repository documents local previews and release limitations; **a public deployment is not established by the README alone**.
 
@@ -9,7 +9,25 @@
 
 A local catalog for Moroccan hackathons and international events with an online option. Imports propose drafts or revisions; only an explicit owner decision makes a revision visible in public reads. Phase 2 uses the Cloudflare D1 binding in Miniflare (workerd), with no Cloudflare account or remote database required. See [the product design](docs/product-v1.md).
 
+## Production launch
+
+The Worker, assets, dedicated production D1 and daily discovery Cron are live at [hackathons.ouahad.space](https://hackathons.ouahad.space). The launch catalog has three reviewed real entries with AR/FR/EN summaries. Signed-in Google users can verify a delivery address and opt into accepted-stage reminders through Resend. Email-code sign-in remains disabled. See [the production email rollout](docs/production-email-rollout.md) for the real mailbox checks, independent schedules and operational commands.
+
+See [the launch guide](docs/launch.md) for exact PowerShell commands, current verification, official launch evidence, six active discovery sources, the DNS-preserving move, Google setup and remaining production checks. Builds require Node 24.22.0 or a supported newer release; use `npm.cmd ci`, `npm.cmd run test:production`, and `npm.cmd run build`. Normal local previews retain their existing stores; the built Worker preview uses a separate store.
+
+The [transactional email design review](docs/email-design.md) adds local EN/FR/AR HTML previews with unchanged plain-text fallbacks and immutable queued payloads. The approved presentation was released in `60343cf`; no additional test emails are sent as part of UI verification.
+
 ## Browser previews
+
+The [Discovery Desk Phase 1 guide](docs/discovery-desk-phase1.md) covers `/admin/discovery`, additive migration 0008, source audit and future AI boundaries. The owner-approved production configuration enables the Desk for the existing designated Google owner through a separate server-side owner binding. Production manual discovery remains disabled; inference and new scheduled jobs remain off. Run `npx.cmd --yes --package=node@24.22.0 --call 'node scripts/preview-discovery.ts --replay'` and open http://127.0.0.1:4194/admin/discovery for the isolated recorded-evidence preview, where Aya is the local owner and Sami is denied.
+
+The [final Phase 1 release review](docs/discovery-desk-release-review.md) documents the security fixes, populated D1 upgrade/rollback tests, current source outages and the production backup/deployment/recovery gates. Release remains subject to owner approval.
+
+The [Wrangler migration release runbook](docs/discovery-migration-release.md) resolves the migration-transport blocker with pinned Wrangler 4.165.0, an unchanged 0008 release pack, atomic checksum mirroring, actual remote rollback tests, and a verified restore artifact. Production migration and deployment remain owner-gated; the rehearsal tools refuse production writes.
+
+The approved deadline-first agenda and Variant A typography now cover public browsing and the private account area. See [the UI release checks and device checklist](docs/ui-release.md). The [original agenda review](docs/agenda-prototype.md) records the earlier local comparison. Port 4186 remains an isolated local preview with a separate D1 store and frozen clock.
+
+The [focused typography review](docs/typography-review.md) compares Plus Jakarta Sans + Inter (4186) against Inter (4187), with a side-by-side EN/FR/AR screenshot gallery on port 4191. Variant A is the approved product design; B and the comparison gallery remain local review tools. See the release guide for current checks.
 
 From the workspace root, with Node.js 24 or newer:
 
@@ -30,7 +48,9 @@ To preview an already migrated store directly, set `$env:OUAHAD_D1_PATH` to its 
 
 The agenda uses the Ouahad Space visual system and offers English (the default), French (`?lang=fr`), and Arabic (`?lang=ar`). Language switches retain the listing or active filters. Search and filter values live in the URL, applied filters can be removed individually, and the detail page’s return link restores the same result view. Arabic pages use RTL with isolated official names and source text. Official names, field names, cities, and organizer notes remain as published; interface copy and dates are localized. Date-only values never acquire a time.
 
-## Private My Hackathons — local testing only
+## Private My Hackathons
+
+Production uses Google sign-in. Address verification never creates or merges an account, and reminders remain off until that account verifies an address and explicitly opts in. Local code and reminder outboxes remain development tools and are unavailable in production. The phase descriptions below record their original implementation scope; the [production rollout guide](docs/production-email-rollout.md) supersedes their delivery status.
 
 Phase 7A prepares a default-disabled Resend adapter for live codes, address verification and accepted-stage reminders. Google and the local outboxes are preserved. See [sender setup, owner-only smoke commands, secrets, budgets and verification](docs/phase7a.md). No live email, DNS change, external account, billing change or deployment was performed.
 
@@ -88,7 +108,7 @@ npm.cmd run catalog -- sync
 npm.cmd run catalog -- review candidates
 ```
 
-`import` reads the six reference examples or a supplied file. `sync` monitors UCA RSS, the Hack Club API, and GitHub Gaming RSS. UCA and Hack Club apply facts from [data/source-reviews.json](data/source-reviews.json); GitHub supplies discovery candidates only. Candidates without organizer review cannot be published. For UCA and Hack Club, add verified facts keyed by the source ID, then sync again; use manual intake for GitHub candidates after checking for an existing edition. Failures return a nonzero exit code and preserve stored and approved editions. Do not open multiple local runtime processes against the same D1 directory; overlapping jobs within one runtime are protected by source leases.
+`import` reads the six reference examples or a supplied file. `sync` monitors the six enabled sources in [the discovery registry](data/discovery-sources.json), including UCA, Hack Club, GitHub Gaming, FST Fès, HCP and Technopark. UCA and Hack Club apply facts from [data/source-reviews.json](data/source-reviews.json); GitHub supplies discovery candidates only. Candidates without organizer review cannot be published. For UCA and Hack Club, add verified facts keyed by the source ID, then sync again; use manual intake for GitHub candidates after checking for an existing edition. Failures return a nonzero exit code and preserve stored and approved editions. Do not open multiple local runtime processes against the same D1 directory; overlapping jobs within one runtime are protected by source leases.
 
 ## Daily sync and source monitoring
 
@@ -143,9 +163,9 @@ npm.cmd run catalog -- list open morocco
 npm.cmd run catalog -- list archive
 ```
 
-Inspect the pending revision before publishing. An approval names the exact revision you reviewed; a superseded ID is refused. Reimporting identical facts does not create a new revision. A changed proposal shows up alongside the previous approval until explicitly published. The pending proposal and last source observation are separate from the approved facts.
+Inspect the pending revision before publishing. An approval names the exact revision you reviewed; a superseded ID is refused. Reimporting identical facts does not create a new revision. A changed proposal shows up alongside the previous approval until explicitly published. The pending proposal and last source observation are separate from the approved facts. The optional owner-only Discovery Desk reuses these same decisions and adds an evidence review inbox; it is disabled in production by default.
 
-`npm.cmd run catalog -- reject $edition $entry.pendingId "Reason"` rejects a **pending** draft or update; a rejected update leaves the current publication visible. `npm.cmd run catalog -- withdraw $edition "Reason"` hides a published edition from all public views and preserves its history. Only a later explicit approval of a pending revision can publish it again. Owner operations exist only in the local CLI. The browser reads approved data via `GET /`, `GET /archive`, and `GET /hackathons/:id`. A nonpublic detail returns 404. The public catalog has no HTTP write API or separate frontend dataset. Phase 5's optional local private forms write only to their signed-in owner's private records.
+`npm.cmd run catalog -- reject $edition $entry.pendingId "Reason"` rejects a **pending** draft or update; a rejected update leaves the current publication visible. `npm.cmd run catalog -- withdraw $edition "Reason"` hides a published edition from all public views and preserves its history. Only a later explicit approval of a pending revision can publish it again. Owner operations use the CLI or the optional, explicitly authorized Discovery Desk described above. Public browsers read approved data via `GET /`, `GET /archive`, and `GET /hackathons/:id`. A nonpublic detail returns 404. The public catalog has no HTTP write API or separate frontend dataset. Phase 5's optional local private forms write only to their signed-in owner's private records.
 
 ## Add or update an opportunity
 

@@ -1,3 +1,4 @@
+import { fromDateControls } from "../src/private/stage-form.ts";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -26,7 +27,7 @@ async function setup(t: TestContext) {
     await close();
     await rm(folder, { recursive: true, force: true });
   });
-  assert.deepEqual(await migrate(db), ["0001_catalog.sql", "0002_sync.sql", "0003_private.sql", "0004_provider_auth.sql", "0005_local_email_codes.sql", "0006_stage_reminders.sql", "0007_transactional_email.sql"]);
+  assert.deepEqual(await migrate(db), ["0001_catalog.sql", "0002_sync.sql", "0003_private.sql", "0004_provider_auth.sql", "0005_local_email_codes.sql", "0006_stage_reminders.sql", "0007_transactional_email.sql", "0008_discovery_desk.sql"]);
   assert.deepEqual(await migrate(db), []);
   return { db, folder, persistence };
 }
@@ -196,11 +197,12 @@ test("local D1 reads multi-stage entries, audiences and date-only closure withou
   const record = await inspectEdition(db, id);
   assert.ok(record.pendingId);
   await decideRevision(db, "publish", id, record.pendingId, null, clock);
-  const before = new Date("2026-11-19T22:59:59Z");
+  const midnight = fromDateControls("2026-11-20", "00:00", "Africa/Casablanca", "")!;
+  const before = new Date(Date.parse(midnight) - 1);
   for (const audience of ["morocco", "international-online"] as const) {
     assert.deepEqual((await publicCatalog(db, "open", { now: before, audience })).map((row) => row.id), [id]);
   }
-  const cutoff = new Date("2026-11-19T23:00:00Z");
+  const cutoff = new Date(midnight);
   assert.deepEqual(await publicCatalog(db, "open", { now: cutoff }), []);
   const [archived] = await publicCatalog(db, "archive", { now: cutoff });
   assert.equal(archived?.status, "applications-closed");
