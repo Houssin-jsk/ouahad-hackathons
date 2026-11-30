@@ -2,6 +2,14 @@ name: External collector (manual review intake)
 on:
   workflow_dispatch:
     inputs:
+      rehearsal:
+        description: Real public sources through runner-isolated APIs/D1; no production credentials
+        type: boolean
+        default: false
+      rehearsal_sha:
+        description: Exact owner-reviewed commit for the isolated rehearsal
+        type: string
+        default: ""
       daily:
         description: Collect and submit daily review evidence, then verify (requires separate activation approval)
         type: boolean
@@ -26,7 +34,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.daily && !inputs.verify && !inputs.submit
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.rehearsal && !inputs.daily && !inputs.rehearsal && !inputs.verify && !inputs.submit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -53,7 +61,7 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
   submit:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.daily && !inputs.verify && inputs.submit
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.rehearsal && !inputs.daily && !inputs.rehearsal && !inputs.verify && inputs.submit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: discovery-intake
@@ -91,7 +99,7 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
   verify:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.daily && inputs.verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.rehearsal && !inputs.daily && inputs.verify
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: discovery-verification
@@ -144,7 +152,7 @@ jobs:
   daily-discover:
     # No timer is registered. Activation requires owner approval, a main release,
     # dedicated credential environments and the repository enable variable.
-    if: vars.DAILY_DISCOVERY_ENABLED == 'true' && github.repository == 'Houssin-jsk/ouahad-hackathons' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.daily && !inputs.verify && !inputs.submit && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk'))
+    if: vars.DAILY_DISCOVERY_ENABLED == 'true' && github.repository == 'Houssin-jsk/ouahad-hackathons' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.daily && !inputs.rehearsal && !inputs.verify && !inputs.submit && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: discovery-daily-intake
@@ -203,3 +211,32 @@ jobs:
       - name: Report aggregate verification outcomes (an empty queue is success)
         if: always()
         run: node scripts/report-verification.ts --require-submitted-replay --allow-empty
+
+  rehearsal:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Houssin-jsk/ouahad-hackathons' && github.ref == 'refs/heads/dev/daily-discovery-verification' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && inputs.rehearsal && !inputs.daily && !inputs.verify && !inputs.submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the manually approved immutable rehearsal revision
+        env:
+          APPROVED_SHA: ${{ inputs.rehearsal_sha }}
+        run: test -n "$APPROVED_SHA" && test "$GITHUB_SHA" = "$APPROVED_SHA"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - name: Install locked dependencies including native local D1 runtime
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: One real bounded discovery and verification round in isolation
+        run: node scripts/rehearse-daily.ts --live
+      - name: Preserve sanitized public-source results only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: daily-isolated-rehearsal
+          path: .local/daily-hosted/*.json
+          retention-days: 1
+          if-no-files-found: ignore

@@ -53,6 +53,31 @@ daily/collector checks pass. No unrelated CPU, backup, remote migration or
 historical optimization experiment was repeated. The earlier 28 passing checks
 remain the baseline for unchanged application/UI behavior.
 
+## Approved isolated hosted rehearsal
+
+The owner explicitly approved a runner-local isolated rehearsal. The same
+registered workflow now has a default-false `rehearsal` input and a separate
+manual-only job restricted to the owner and `dev/daily-discovery-verification`.
+`rehearsal_sha` must match `GITHUB_SHA`; all other modes remain false for this
+dispatch. It uses pinned actions, Node 24.22.0, locked dependencies, read-only
+repository permissions, serialized concurrency and a five-minute timeout.
+The job references no production environment or secret.
+
+`scripts/rehearse-daily.ts --live` retrieves the real fixed source profile and
+verifies at most four candidates. It starts the existing catalog HTTP/API
+implementation on loopback with fresh in-memory HMAC keys and native ephemeral
+D1, checks unsigned-request rejection, discovery receipt replay, verification
+receipt replay without new retrieval, owner Desk rendering, FK integrity and
+zero editions/private entries/publication/notification/email writes. It exports
+only public source identities, source failures, bounded outcomes, missing-fact
+names, document URL/hash metadata and aggregate costs. Keys, cookies, raw HTML,
+source excerpts, checkpoints and database files are never artifact paths.
+
+The extra harness regression uses recorded HTTP fixtures and passed locally.
+It is not the live hosted result. The only real hosted round must be reported
+by its run URL and exact commit after dispatch. If that run fails, do not
+automatically dispatch another run or substitute fixture results.
+
 ## Credential preparation — specification only, not activation
 
 | Future environment | Branch policy | Variable | Secret names only |
