@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   evaluate:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/verification-hosted-evaluation' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/verification-hosted-evaluation' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
