@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.verify && !inputs.submit
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.verify && !inputs.submit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -49,7 +49,7 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
   submit:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.verify && inputs.submit
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && !inputs.verify && inputs.submit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: discovery-intake
@@ -87,7 +87,7 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
   verify:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && inputs.verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-intake-release' && github.actor_id == '173981904' && github.triggering_actor == 'Houssin-jsk' && inputs.verify
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: discovery-verification
