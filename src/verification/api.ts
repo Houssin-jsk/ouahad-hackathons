@@ -4,6 +4,7 @@ import type {Database} from '../local-d1.ts';
 import {deskCandidate,matches} from '../discovery/read.ts';
 import {verificationStatements,primaryAllowed,type Proof} from '../automation/verification.ts';
 import {evaluateBundle,permittedLink} from './evaluate.ts';
+import {dailyCandidates} from './daily-selection.ts';
 import {verificationBase,limits,claimSchema,resultSchema,assignmentSchema,hash,mac,type Assignment} from './contract.ts';
 export type VerificationEnvironment={VERIFICATION_RUNNER_ENABLED?:string;VERIFICATION_RUNNER_SECRET?:string;DISCOVERY_INTAKE_SECRET?:string;AUTOMATION_VERIFIER_SECRET?:string};
 export type VerificationConfig={secret:string};
@@ -14,7 +15,7 @@ async function claim(db:Database,input:unknown,bytes:string,now:Date){
  const digest=hash(bytes),old=await db.prepare('SELECT digest,assignments,expires_at FROM verification_runner_jobs WHERE id=?').bind(b.runId).first<{digest:string;assignments:string;expires_at:string}>();
  if(old)return old.digest!==digest?reply(409,{error:'idempotency_conflict'}):old.expires_at<=now.toISOString()?reply(409,{error:'job_expired'}):reply(200,{runId:b.runId,expiresAt:old.expires_at,candidates:JSON.parse(old.assignments),replay:true});
  const stamp=now.toISOString(),expires=new Date(now.getTime()+limits.leaseMs).toISOString(),day=Math.floor(now.getTime()/86400000);
- const rows=(await db.prepare(`SELECT i.*,COALESCE(d.version,0) AS version FROM discovery_inbox i LEFT JOIN discovery_reviews d ON d.candidate_id=i.candidate_id LEFT JOIN verification_runner_claims c ON c.candidate_id=i.candidate_id
+ const rows=b.selection==='daily'?await dailyCandidates(db,now,b.limit):(await db.prepare(`SELECT i.*,COALESCE(d.version,0) AS version FROM discovery_inbox i LEFT JOIN discovery_reviews d ON d.candidate_id=i.candidate_id LEFT JOIN verification_runner_claims c ON c.candidate_id=i.candidate_id
  WHERE i.kind='evidence' AND i.edition_id IS NULL AND i.base_state='pending' AND COALESCE(d.state,'pending') IN('pending','deferred') AND(c.candidate_id IS NULL OR c.expires_at<=?)
  AND(? IS NULL OR i.candidate_id IN(SELECT value FROM json_each(?)))
  ORDER BY COALESCE((SELECT max(v.checked_at) FROM verification_runner_results v WHERE v.candidate_id=i.candidate_id),''),i.discovered_at,i.candidate_id LIMIT ?`).bind(stamp,b.candidateIds?JSON.stringify(b.candidateIds):null,b.candidateIds?JSON.stringify(b.candidateIds):null,b.limit).all<{candidate_id:string;evidence_id:number;source:string;external_id:string;payload:string;version:number}>()).results;
@@ -65,6 +66,7 @@ async function submit(db:Database,input:unknown,bytes:string,now:Date){
   ...documents.slice(1).map(p=>{const json=JSON.stringify(p),doc=hash(JSON.stringify([a.source,a.externalId,json]));return db.prepare('INSERT OR IGNORE INTO automation_documents VALUES(?,?,?,?,?,?,?)').bind(doc,a.source,a.externalId,p.url,p.retrievedAt,p.responseHash,json);}),
   db.prepare('INSERT INTO verification_runner_results VALUES(?,?,?,?,?,?,?,?)').bind(id,b.runId,a.id,a.evidenceId,digest,stamp,summary.outcome,JSON.stringify(stored)),
   db.prepare('UPDATE verification_runner_claims SET expires_at=? WHERE candidate_id=? AND job_id=?').bind(stamp,a.id,b.runId),
+  db.prepare("UPDATE automation_rechecks SET state=? WHERE candidate_id=? AND state='pending' AND requested_at<=?").bind(documents.length?'completed':'failed',a.id,job.created_at),
   db.prepare('DELETE FROM verification_runner_guards WHERE id=?').bind(guard),
  ];
  try{await db.batch(statements);}catch{const replay=await db.prepare('SELECT digest,summary FROM verification_runner_results WHERE id=?').bind(id).first<{digest:string;summary:string}>();return replay?.digest===digest?reply(200,{accepted:true,replay:true,summary:JSON.parse(replay.summary)}):reply(409,{error:'candidate_changed_or_result_conflict'});}
