@@ -78,6 +78,13 @@ It is not the live hosted result. The only real hosted round must be reported
 by its run URL and exact commit after dispatch. If that run fails, do not
 automatically dispatch another run or substitute fixture results.
 
+Completed: [run 46494260864](https://github.com/Houssin-jsk/ouahad-hackathons/actions/runs/46494260864)
+passed at `503dac5410a1f095bb25a319b68597bf82f5c112`, attempt 1. Three real
+sources yielded six distinct announcements; six intake receipts and four
+verification results replayed idempotently. No production access or publication/
+email occurred. See [the measured hosted report](daily-hosted-rehearsal.md).
+No second dispatch or retry was performed.
+
 ## Credential preparation — specification only, not activation
 
 | Future environment | Branch policy | Variable | Secret names only |
