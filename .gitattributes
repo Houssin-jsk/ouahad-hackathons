@@ -1,0 +1,3 @@
+# Preserve the exact contents and casing of the existing Ouahad icon assets.
+# This includes .gitkeep: Windows checkout must not translate its newline.
+public/icons/** -text
