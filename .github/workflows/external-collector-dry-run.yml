@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/external-collector-first-run' && !inputs.submit
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev/external-collector-first-run' && !inputs.submit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
